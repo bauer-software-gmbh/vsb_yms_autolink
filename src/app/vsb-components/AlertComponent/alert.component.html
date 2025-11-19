@@ -1,0 +1,12 @@
+<!--<div>
+<div #abc *ngFor="let alert of alerts" class="{{ cssClass(alert) }} alert-dismissable fade show has-icon"><i class="{{ cssIconClass(alert) }} alert-icon"></i>
+    <button class="close" (click)="removeAlert(alert)"></button><strong>{{ alertTitle(alert) }}</strong><br>{{alert.message}}</div>
+</div>
+-->
+
+<div class="{{cssClass(alert)}} alert-dismissable"  *ngFor="let alert of alerts"  role="alert">
+ 
+     <button class="close" data-dismiss="alert" aria-label="Close"></button>
+     {{alert.message}}
+    </div>
+   

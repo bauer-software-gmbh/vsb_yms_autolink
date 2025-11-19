@@ -1,0 +1,3086 @@
+<div class="page-content fade-in-up">
+  <div class="row">
+    <div class="col-lg-12 mb-3">
+      <div class="flexbox mb-2">
+        <div class="flexbox">
+          <span class="mr-4 static-badge badge-primary"><i class="fa fa-table"></i></span>
+
+          <div style="margin-right: 30px">
+            <h5 class="font-strong"> {{
+              "FAHRZEUGVERWALTUNG"
+              | translate
+              }}</h5>
+
+            <div class="text-light">
+
+            </div>
+          </div>
+          <button [disabled]="refresh_button_disable" class="btn btn-secondary btn-fix" (click)="refreshHaupttabelle()">
+            <span class="btn-icon"><i class="la la-refresh"></i>{{ "AKTUALISIEREN" | translate }}
+            </span>
+          </button>
+
+          <div class="dropdown margin-left-right-10">
+            <button *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(0) == 1"
+              class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+              {{ "ALS_EXCEL_EXPORTIEREN" | translate }}
+            </button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" (click)="onExcelExport(false)">{{
+                "ALLE_FAHRZEUGE" | translate
+                }}</a>
+              <a [class.content-deaktivieren]="haupttabelle_selectedRow == null" (click)="onExcelExport(true)"
+                class="dropdown-item">{{ "AUSGEWAEHLTE_FAHRZEUGE" | translate }}</a>
+            </div>
+          </div>
+
+
+          <button class="btn btn-primary btn-fix" (click)="getAddFzgPopUp()">
+            <span class="btn-icon"><i class="fa fa-plus"></i>{{ "FAHRZEUG_ANLEGEN" | translate }}
+            </span>
+          </button>
+        </div>
+
+        <div style=" width: 100%; ">
+          <div style=" float: right !important;  width: 200px !important;  min-width: 200px  !important;  ">
+            <span style="position: absolute; margin-left: 4px;  top: -5px; font-size: 8px; "> {{"DIENSTLEISTUNGEN" |
+              translate}}</span>
+            <select [(ngModel)]="selectedDiensleistungFilter" title="{{ 'DIENSTLEISTUNGEN' | translate }}"
+              (change)="selectedDiensleistungFilterSelected()" class=" selectpicker form-control" data-container="body"
+              data-live-search="true" id="diensleistungSelect" name="selectCustomer">
+              <option [ngValue]="">*ALL</option>
+              <option *ngFor="let diensleistung of this.diensleistungen_list" [ngValue]="diensleistung.id">
+                {{diensleistung.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="dropdown margin-left-right-10">
+
+          <button *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(0) == 1"
+            class="btn btn-primary dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+
+            {{ getHaupttabelleAktiveSelektion() }}
+
+          </button>
+
+
+
+          <!--             <label class="form-control-label">{{ 'DIESTLEISTUNGEN_AUSWÄHLEN'| translate }}</label> -->
+
+
+          <div style="float: right !important; ">
+            <span style=" position: absolute; left: 4px;  top: -10px; font-size: 8px;  "> {{"STATUS" |
+              translate}}</span>
+            <div class="dropdown-menu">
+
+              
+
+
+
+              <a class="dropdown-item" (click)=" this.haupt_tabelle_aktion = 'platz'; changeView()">{{
+                "PLATZ_FAHRZEUGE" | translate
+                }}</a>
+
+                <a class="dropdown-item" (click)=" this.haupt_tabelle_aktion = 'standard'; changeView()">{{
+                  "ALLE_FAHRZEUGE" | translate
+                  }}</a>
+
+              <a class="dropdown-item" (click)="
+                  this.haupt_tabelle_aktion = 'loekz'; changeView();
+                ">{{ "GELOESCHTE_FZG" | translate }}</a>
+
+              <a class="dropdown-item" (click)="
+                  this.haupt_tabelle_aktion = 'gesperrten'; changeView();
+                ">{{ "GESPERRTEN_FZG" | translate }}</a>
+
+              <a *ngIf="false" (click)="onExcelExport(true)" class="dropdown-item">{{ "TRANSFERAUFTRÄGE" | translate
+                }}</a>
+
+              <a *ngIf="false" (click)="onExcelExport(true)" class="dropdown-item">{{ "VORHOLUNGEN" | translate }}</a>
+
+              <a *ngIf="false" (click)="onExcelExport(true)" class="dropdown-item">{{ "AUSLIEFERSÄTZE" | translate
+                }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ag-grid-angular #haupttabelleGrid id="haupt_tabelle"
+        class="aggrid-haupttabelle-dynamic-height-2 ag-theme-balham cis-aggrid-style" [excelStyles]="excelStyles"
+        [localeText]="globalService.tabelle_localeText" [suppressScrollOnNewData]="true" [enableCellChangeFlash]="true"
+        [rowClassRules]="haupttabelle_rowClassRules" [enableCellTextSelection]="true" [animateRows]="true"
+        [rowGroupPanelShow]="rowGroupPanelShow" [defaultColDef]="haupttabelle_defaultColDef"
+        [columnTypes]="haupttabelle_columnTypes" [allowContextMenuWithControlKey]="true"
+        [getContextMenuItems]="haupttabelle_contextMenuItems" [paginationAutoPageSize]="true" [sideBar]="sideBar"
+        [getRowId]="getRowId" [rowData]="haupttabelle_rowData" [columnDefs]="haupttabelle_columnDefs"
+        [rowSelection]="haupttabelle_rowSelection"
+        (selectionChanged)="haupttabelle_onSelectionChanged(haupttabelleGrid)">
+      </ag-grid-angular>
+    </div>
+
+    <div *ngIf="hauptTabs_berechtigung?.charAt(0) == 1" class="col-lg-6">
+      <div class="ibox ibox-dynamic-column-height">
+        <div class="ibox-head">
+          <ng-container *ngIf="haupttabelle_selectedRow != null">
+            <div class="ibox-title">
+              {{ currentFahrzeug?.FZGTYPBE }}
+              <span class="color-E0E0E0"> // </span><span class="text-primary cis-font-weight-700">
+                {{ currentFahrzeug?.FZDFGNR }}
+              </span>
+            </div>
+            <div class="ibox-tools">
+              <a (click)="nextFahrzeug_links()"><i class="ti-angle-left"></i></a>
+              <h5 class="font-13 text-light next-fzg-h5-style">
+                <span class="cis-font-weight-700">{{
+                  this.current_index
+                  }}</span>
+                {{ "VON" | translate }}
+                <span class="cis-font-weight-700">{{
+                  this.selectedFahrzeuge.length
+                  }}</span>
+              </h5>
+              <a (click)="nextFahrzeug_rechts()"><i class="ti-angle-right"></i></a>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="ibox-body ibox-body-tab-fahrzeugverfolgung">
+          <ng-container *ngIf="haupttabelle_selectedRow == null">
+            <div class="h1 mt-5 mb-3 text-center padding-top-20">
+              {{ "KEINE_DATEN" | translate }}
+            </div>
+            <p class="mb-5 text-center">
+              {{ "EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!" | translate }}
+            </p>
+          </ng-container>
+
+          <ng-container *ngIf="haupttabelle_selectedRow != null">
+            <div class="tab-content">
+              <div class="tab-pane fade" id="tab-0">
+                <div class="fahrzeuginformationen-div">
+                  <ng-container *ngIf="haupttabelle_selectedRow != null">
+                    <h5 class="font-strong mb-4">
+                      {{ "FAHRZEUG_INFORMATIONEN" | translate }}
+                    </h5>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "HERSTELLER" | translate }}
+                          </div>
+                          <div class="col-7">
+                            {{ general_fahrzeug_info?.FZDHERST_BEZEICHNUNG }}
+                          </div>
+                        </div>
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "TYPENBEZEICHNUNG" | translate }}
+                          </div>
+                          <div class="col-7">
+                            {{ general_fahrzeug_info?.FZGTYPBE }}
+                          </div>
+                        </div>
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "REFERENZNUMMER" | translate }}
+                          </div>
+                          <div class="col-7">
+                            {{ general_fahrzeug_info?.FZDREFNR }}
+                          </div>
+                        </div>
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "EINGANGSDATUM" | translate }}
+                          </div>
+                          <div class="col-7" *ngIf="general_fahrzeug_info?.FZDEIDAT != '01.01.0001'">
+                            {{ general_fahrzeug_info?.FZDEIDAT }}
+                          </div>
+                        </div>
+
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            TRA
+                          </div>
+                          <div class="col-7">
+                            {{ general_fahrzeug_info?.tra || general_fahrzeug_info?.tra === 0 ?
+                            general_fahrzeug_info.tra : 0 }} %
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "STELLPLATZ" | translate }}
+                          </div>
+                          <div class="col-7 cis-font-weight-700 cis-galliker-red cis-font-size-18"
+                            *ngIf="general_fahrzeug_info?.PLAZONE == null">
+                            {{ "NICHT_AUF_PLATZ" | translate }}
+                          </div>
+                          <div class="col-7 cis-font-weight-700 cis-galliker-red cis-font-size-18"
+                            *ngIf="general_fahrzeug_info?.PLAZONE != null">
+                            {{ general_fahrzeug_info?.PLAZONE }} /
+                            {{ general_fahrzeug_info?.PLAREIHE }} /
+                            {{ general_fahrzeug_info?.PLAPLATZ }}
+                          </div>
+                        </div>
+
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "BETRIEBSPUNKT" | translate }}
+                          </div>
+                          <div *ngIf="
+                              general_fahrzeug_info?.aktueller_betriebspunkt !=
+                              ''
+                            " class="col-7">
+                            {{ general_fahrzeug_info?.aktueller_betriebspunkt }}
+                            ({{
+                            general_fahrzeug_info?.aktueller_betriebspunkt_bezeichnung
+                            }})
+                          </div>
+                          <div *ngIf="
+                              general_fahrzeug_info?.aktueller_betriebspunkt ==
+                              ''
+                            " class="col-7">
+                            -
+                          </div>
+                        </div>
+                        <div class="row mb-2">
+                          <div class="col-5 text-light">
+                            {{ "TOURNUMMER" | translate }}
+                          </div>
+                          <div *ngIf="
+                          general_fahrzeug_info?.FZDTOUNR !=
+                          '0'
+                        "  class="col-7">
+                            {{ general_fahrzeug_info?.FZDTOUNR }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="tab-3">
+                <ag-grid-angular #sperrenGrid id="sperren_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                  [paginationAutoPageSize]="true" [defaultColDef]="sperrenGrid_defaultColDef"
+                  [localeText]="sperren_localeText" [getContextMenuItems]="sperren_contextMenuItems" [rowHeight]="28"
+                  [rowData]="sperren_rowData" [rowClassRules]="sperren_rowClassRules" [columnDefs]="sperren_columnDefs"
+                  [rowSelection]="sperren_rowSelection">
+                </ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade" id="tab-4">
+                <ag-grid-angular #picturesGrid id="auftragsverwaltung_pictures_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [localeText]="pictures_localeText" [rowHeight]="28"
+                  [suppressCellFocus]="true" [rowData]="pictures_rowData"
+                  [frameworkComponents]="pictures_frameworkComponents" [autoSizePadding]="1"
+                  [rowClassRules]="pictures_rowClassRules" [columnDefs]="pictures_columnDefs"
+                  [rowSelection]="pictures_rowSelection" [groupDefaultExpanded]="pictures_groupDefaultExpanded"
+                  [autoGroupColumnDef]="pictures_autoGroupColumnDef">
+                </ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade" id="tab-5">
+                <ag-grid-angular #damagesGrid id="auftragsverwaltung_damages_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [localeText]="damages_localeText"
+                  [frameworkComponents]="damages_frameworkComponents" [rowHeight]="28" [suppressCellFocus]="true"
+                  [rowData]="damages_rowData" [autoSizePadding]="1" [rowClassRules]="damages_rowClassRules"
+                  [columnDefs]="damages_columnDefs" [rowSelection]="damages_rowSelection"
+                  [localeText]="damages_localeText" [groupDefaultExpanded]="damages_groupDefaultExpanded"
+                  [autoGroupColumnDef]="damages_autoGroupColumnDef" (gridReady)="damages_onGridReady($event)">
+                </ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade" id="tab-6">
+                <ag-grid-angular #documentsGrid id="auftragsverwaltung_documents_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [localeText]="documents_localeText"
+                  [groupDefaultExpanded]="documents_groupDefaultExpanded"
+                  [autoGroupColumnDef]="documents_autoGroupColumnDef" [suppressCellFocus]="true" [rowHeight]="28"
+                  [frameworkComponents]="documents_frameworkComponents" [rowData]="documents_rowData"
+                  [rowClassRules]="documents_rowClassRules" [columnDefs]="documents_columnDefs"
+                  [rowSelection]="documents_rowSelection">
+                </ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade" id="tab-8">
+                <ag-grid-angular #platzverlaufGrid id="platzverlauf_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [suppressCellFocus]="true" [localeText]="platzverlauf_localeText"
+                  [suppressContextMenu]="true" [rowData]="platzverlauf_rowData"
+                  [groupDefaultExpanded]="platzverlauf_groupDefaultExpanded"
+                  [autoGroupColumnDef]="platzverlauf_autoGroupColumnDef" [rowHeight]="28"
+                  [rowClassRules]="platzverlauf_rowClassRules" [columnDefs]="platzverlauf_columnDefs"
+                  [rowSelection]="platzverlauf_rowSelection"></ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade" id="tab-10">
+                <ag-grid-angular #ausstattungGrid id="ausstattung_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [suppressCellFocus]="true" [localeText]="ausstattung_localeText"
+                  [rowData]="ausstattung_rowData" [groupDefaultExpanded]="ausstattung_groupDefaultExpanded"
+                  [getContextMenuItems]="ausstattung_contextMenuItems"
+                  [autoGroupColumnDef]="ausstattung_autoGroupColumnDef" [rowHeight]="28"
+                  [rowClassRules]="ausstattung_rowClassRules" [columnDefs]="ausstattung_columnDefs"
+                  [rowSelection]="ausstattung_rowSelection"></ag-grid-angular>
+              </div>
+              <div class="tab-pane fade" id="tab-11">
+                <ag-grid-angular #betriebspunkteGrid id="betriebspunkt_tabelle"
+                  class="aggrid-tab-dynamic-height  ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [suppressCellFocus]="true" [localeText]="betriebspunkte_localeText"
+                  [suppressContextMenu]="true" [rowData]="platzverlauf_rowData"
+                  [groupDefaultExpanded]="betriebspunkte_groupDefaultExpanded"
+                  [autoGroupColumnDef]="betriebspunkte_autoGroupColumnDef" [rowHeight]="28"
+                  [rowClassRules]="betriebspunkte_rowClassRules" [columnDefs]="betriebspunkte_columnDefs"
+                  [rowSelection]="betriebspunkte_rowSelection"></ag-grid-angular>
+              </div>
+              <div class="tab-pane fade" id="tab-12">
+                <ag-grid-angular #fahrzeugstatusGrid id="fahrzeugstatus_tabelle"
+                  class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy"
+                  [paginationAutoPageSize]="true" [suppressCellFocus]="true" [localeText]="betriebspunkte_localeText"
+                  [suppressContextMenu]="true" [rowData]="fahrzeugstati_rowData"
+                  [groupDefaultExpanded]="betriebspunkte_groupDefaultExpanded"
+                  [autoGroupColumnDef]="betriebspunkte_autoGroupColumnDef" [rowHeight]="28"
+                  [rowClassRules]="betriebspunkte_rowClassRules" [columnDefs]="fahrzeugstati_columndefs"
+                  [rowSelection]="fahrzeugstati_rowSelection"></ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade" id="tab-9">
+                <div class="row m-2">
+                  <div class="col-lg-6">
+                    <ul class="timeline">
+                      <li class="timeline-item" [class.status-ausblenden]="
+                          currentFahrzeug?.FZDBEDAT == '0001-01-01'
+                        ">
+                        <span class="timeline-point"></span>
+                        <span class="timeline-point bg-avisierung"></span><span class="cis-font-weight-700">{{
+                          "FAHRZEUGAVISIERUNG" | translate }} <br />
+                          <span *ngIf="currentFahrzeug?.FZDBEDAT != '0001-01-01'" class="font-weight-500">{{
+                            currentFahrzeug?.FZDBEDAT | date: "dd.MM.yyyy"
+                            }}
+                            <span class="color-E0E0E0">/</span>
+                            {{
+                            currentFahrzeug?.FZDBEZEI.substring(0, 5)
+                            }}</span>
+                        </span>
+                      </li>
+                      <li class="timeline-item" [class.status-ausblenden]="
+                          currentFahrzeug?.FZDEIDAT == '0001-01-01'
+                        ">
+                        <span class="timeline-point"></span>
+                        <span class="timeline-point bg-eingang"></span><span class="cis-font-weight-700">{{
+                          "FAHRZEUGEINGANG" | translate }} <br />
+                          <span *ngIf="currentFahrzeug?.FZDEIDAT != '0001-01-01'" class="font-weight-500">{{
+                            currentFahrzeug?.FZDEIDAT | date: "dd.MM.yyyy"
+                            }}
+                            <span class="color-E0E0E0">/</span>
+                            {{
+                            currentFahrzeug?.FZDEIZEI.substring(0, 5)
+                            }}</span></span>
+                      </li>
+                      <li class="timeline-item" [class.status-ausblenden]="
+                          currentFahrzeug?.FZDTPDAT == '0001-01-01'
+                        ">
+                        <span class="timeline-point"></span>
+                        <span class="timeline-point bg-transport"></span><span class="cis-font-weight-700">{{
+                          "FAHRZEUGTRANSPORT" | translate }} <br />
+                          <span *ngIf="currentFahrzeug?.FZDTPDAT != '0001-01-01'" class="font-weight-500">{{
+                            currentFahrzeug?.FZDTPDAT | date: "dd.MM.yyyy"
+                            }}
+                            <span class="color-E0E0E0">/</span>
+                            {{
+                            currentFahrzeug?.FZDTPZEI.substring(0, 5)
+                            }}</span>
+                        </span>
+                      </li>
+                      <li class="timeline-item" [class.status-ausblenden]="
+                          currentFahrzeug?.FZDKADAT == '0001-01-01'
+                        ">
+                        <span class="timeline-point"></span>
+                        <span class="timeline-point bg-anlieferung"></span><span class="cis-font-weight-700">{{
+                          "KUNDENANLIEFERUNG" | translate }} <br />
+                          <span *ngIf="currentFahrzeug?.FZDKADAT != '0001-01-01'" class="font-weight-500">{{
+                            currentFahrzeug?.FZDKADAT | date: "dd.MM.yyyy"
+                            }}
+                            <span class="color-E0E0E0">/</span>
+                            {{
+                            currentFahrzeug?.FZDKAZEI.substring(0, 5)
+                            }}</span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="col-lg-6 mt-3">
+                    <h5 class="font-strong mb-3">
+                      {{ "EMPFAENGER" | translate }}
+                    </h5>
+                    <h5 style="color: #2a3a4c!important" class="font-strong mb-2 cis-font-weight-700">
+                      {{ currentFahrzeug?.FZDLIEN1 }}
+                    </h5>
+                    <div class="text-light">
+                      {{ currentFahrzeug?.FZDLIEST }}
+                    </div>
+                    <div class="text-light mb-1">
+                      {{ currentFahrzeug?.FZDLIELA }}-{{
+                      currentFahrzeug?.FZDLIEPL
+                      }}
+                      {{ currentFahrzeug?.FZDLIEOR }}
+                    </div>
+
+                    <ng-container *ngIf="currentFahrzeug?.FZDTEDAT != '0001-01-01'">
+                      <h5 class="font-strong mb-2 mt-4">
+                        {{ "TERMINLIEFERUNG" | translate }}
+                      </h5>
+                      <h5 class="font-strong">
+                        {{ currentFahrzeug?.FZDTEDAT | date: "dd.MM.yyyy" }}
+                      </h5>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <ng-container *ngIf="haupttabelle_selectedRow != null">
+          <div class="ibox-footer ibox-footer-tab-fahrzeugverfolgung">
+            <button *ngIf="haupttabelle_selectedRow != null && selectedTab == 3" (click)="getSperrePopupData(null)"
+              class="btn btn-sm btn-primary btn-air">
+
+              {{ "SPERRE_HINZUFUEGEN" | translate }}
+            </button>
+
+            <button *ngIf="haupttabelle_selectedRow != null && selectedTab == 10"
+              (click)="getAusstattungPopupData(null)" class="btn btn-sm btn-primary btn-air">
+              {{ "AUSSTATTUNG_HINZUFUEGEN" | translate }}
+
+            </button>
+
+           <!--  false && haupttabelle_selectedRow != null && selectedTab == 5 -->
+              <button *ngIf="false" (click)="getZipFileSchadensbilder()" [disabled]="countDamagePics <= 1"
+                class="btn btn-info btn-fix btn-sm">
+                <span class="btn-icon"><i class="la la-download"></i>{{ "DOWNLOAD" | translate }}</span>
+              </button>
+
+            <ul class="nav nav-pills float-left">
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-0" data-toggle="tab" (click)="tabClicked(0)">{{ "ALLGEMEIN" | translate
+                  }}</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-9" data-toggle="tab" (click)="tabClicked(9)">{{ "LIEFERSTATUS" |
+                  translate }}</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-8" data-toggle="tab" (click)="tabClicked(8)">{{ "PLATZVERLAUF" |
+                  translate }}</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-11" data-toggle="tab" (click)="tabClicked(11)">{{ "BETRIEBSPUNKTE" |
+                  translate }}</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-3" data-toggle="tab" (click)="tabClicked(3)">{{ "SPERREN" | translate
+                  }}</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-10" data-toggle="tab" (click)="tabClicked(10)">{{ "AUSSTATTUNG" |
+                  translate
+                  }}</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-5" data-toggle="tab" (click)="tabClicked(5)">{{ "SCHAEDEN" | translate
+                  }}</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="#tab-12" data-toggle="tab" (click)="tabClicked(12)">{{ "FAHRZEUGSTATUS" |
+                  translate
+                  }}</a>
+              </li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+              <!--               <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" data-toggle="dropdown">{{
+                  "WEITERE" | translate
+                  }}</a>
+                <div class="dropdown-menu">
+
+                  <a class="dropdown-item" href="#tab-10" data-toggle="tab" (click)="tabClicked(10)">{{ "AUSSTATTUNG" |
+                    translate }}</a>
+
+                  <a class="dropdown-item" href="#tab-5" data-toggle="tab" (click)="tabClicked(5)">{{ "SCHAEDEN" |
+                    translate }}</a>
+                   <a class="dropdown-item" href="#tab-6" data-toggle="tab" (click)="tabClicked(6)">{{ "DOKUMENTE" |
+                    translate }}</a>
+        
+                    <a class="dropdown-item" href="#tab-12" data-toggle="tab" (click)="tabClicked(12)">{{ "FAHRZEUGSTATUS"
+                    | translate }}</a>
+                </div>
+              </li> -->
+
+
+            </ul>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div *ngIf="hauptTabs_berechtigung?.charAt(2) == 1" class="col-lg-6 pl-1">
+      <div class="ibox ibox-dynamic-column-height">
+        <div class="ibox-head">
+          <ul class="nav nav-tabs tabs-pills tabs-line">
+            <li class="nav-item cis-font-size-18">
+              <a class="nav-link active" href="#tab-5-1" (click)="tabClicked_pill('tab_service')" data-toggle="tab">{{
+                "DIENSTLEISTUNGEN" | translate }}</a>
+            </li>
+            <!--  <li class="nav-item cis-font-size-18">
+              <a class="nav-link" href="#tab-5-2" (click)="tabClicked_pill('tab_pakete')" data-toggle="tab">{{
+                "SERVICEPAKETE" | translate }}</a>
+            </li> -->
+            <li class="nav-item cis-font-size-18">
+              <a class="nav-link" href="#tab-5-3" (click)="tabClicked_pill('tab_lager')" data-toggle="tab">{{ "LAGER" |
+                translate }}</a>
+            </li>
+          </ul>
+
+          <div style="display: flex" *ngIf="
+haupttabelle_selectedRow != null &&
+selectedTab_pill == 'tab_service'">
+            <div class="dropdown margin-left-right-10">
+
+              <button style="color: #000 !important"
+                class="btn btn-sm btn-secondary btn-air dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+
+                {{ getDropdownTextServiceLager(this.service_tabelle_aktion) }}
+
+              </button>
+              <div class="dropdown-menu">
+
+                <a class="dropdown-item btn-sm"
+                  (click)=" this.service_tabelle_aktion = 'aktiv'; get_Dienstleistungen()">{{
+                  "AKTIVE" | translate
+                  }}</a>
+
+                <a class="dropdown-item btn-sm"
+                  (click)=" this.service_tabelle_aktion = 'loekz'; get_Dienstleistungen()">{{
+                  "GELOESCHTE" | translate
+                  }}</a>
+
+              </div>
+            </div>
+
+
+            <button [disabled]="this.haupttabelleGrid.api.getSelectedRows().length !== 1" (click)="getServicePopupData(null)" class="btn btn-sm btn-primary btn-air">
+
+              {{ "SERVICE_HINZUFUEGEN" | translate }}
+            </button>
+
+
+          </div>
+
+
+          <div style="display: flex" *ngIf="
+haupttabelle_selectedRow != null &&
+selectedTab_pill == 'tab_lager'">
+            <div class="dropdown margin-left-right-10">
+
+              <button style="color: #000 !important"
+                class="btn btn-sm btn-secondary btn-air dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+
+                {{ getDropdownTextServiceLager(this.lager_tabelle_aktion) }}
+
+              </button>
+              <div class="dropdown-menu">
+
+                <a class="dropdown-item"
+                  (click)=" this.lager_tabelle_aktion = 'aktiv'; this.get_Lager_Dienstleistungen()">{{
+                  "AKTIVE" | translate
+                  }}</a>
+
+                <a class="dropdown-item"
+                  (click)=" this.lager_tabelle_aktion = 'loekz'; this.get_Lager_Dienstleistungen()">{{
+                  "GELOESCHTE" | translate
+                  }}</a>
+
+              </div>
+            </div>
+
+            <button (click)="getLagerPopupData(null)" class="btn btn-sm btn-primary btn-air">
+              {{ "LAGER_HINZUFUEGEN" | translate }}
+            </button>
+
+          </div>
+
+          <button *ngIf="
+              haupttabelle_selectedRow != null &&
+              selectedTab_pill == 'tab_pakete'
+            " (click)="getPaketePopupData(null)" class="btn btn-sm btn-primary btn-air">
+
+            {{ "PAKET_HINZUFUEGEN" | translate }}
+          </button>
+        </div>
+
+        <ng-container *ngIf="haupttabelle_selectedRow != null">
+          <div class="ibox-body ibox-body-tab-fahrzeugverfolgung">
+            <div class="tab-content">
+              <div class="tab-pane fade show active text-center" id="tab-5-1">
+                <ag-grid-angular #servicesGrid id="services_tabelle"
+                  class="aggrid-tab-dynamic-height-2 ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                  [paginationAutoPageSize]="true" [defaultColDef]="serviceGrid_defaultColDef" [suppressCellFocus]="true"
+                  [localeText]="services_localeText" [getContextMenuItems]="services_contextMenuItems"
+                  [groupDefaultExpanded]="services_groupDefaultExpanded" [rowHeight]="28" [rowData]="services_rowData"
+                  [rowClassRules]="services_rowClassRules" [columnDefs]="services_columnDefs"
+                  (selectionChanged)="onSelectionChanged(servicesGrid)" [rowSelection]="services_rowSelection"
+                  [autoGroupColumnDef]="services_autoGroupColumnDef">
+                </ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade text-center" id="tab-5-2">
+                <ag-grid-angular #servicepaketeGrid id="servicepakete_tabelle"
+                  class="aggrid-tab-dynamic-height-2 ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                  [defaultColDef]="servicepaketeGrid_defaultColDef" [paginationAutoPageSize]="true"
+                  [suppressCellFocus]="true" [rowClassRules]="servicepakete_rowClassRules"
+                  [enableCellTextSelection]="true" [suppressContextMenu]="true" [rowHeight]="28"
+                  [getContextMenuItems]="servicepakete_contextMenuItems" [localeText]="servicepakete_localeText"
+                  [tooltipShowDelay]="tooltipShowDelay" [rowSelection]="servicepakete_rowSelection"
+                  [rowData]="servicepakete_rowData" [columnDefs]="servicepakete_columnDefs">
+                </ag-grid-angular>
+              </div>
+
+              <div class="tab-pane fade text-center" id="tab-5-3">
+                <ag-grid-angular #lagerGrid id="lager_tabelle"
+                  class="aggrid-tab-dynamic-height-2 ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                  [paginationAutoPageSize]="true" [defaultColDef]="lagerGrid_defaultColDef" [suppressCellFocus]="true"
+                  [localeText]="lager_localeText" [getContextMenuItems]="lager_contextMenuItems"
+                  [rowData]="lager_rowData" [groupDefaultExpanded]="lager_groupDefaultExpanded"
+                  [autoGroupColumnDef]="lager_autoGroupColumnDef" [rowHeight]="28" [rowClassRules]="lager_rowClassRules"
+                  [columnDefs]="lager_columnDefs" [rowSelection]="lager_rowSelection"></ag-grid-angular>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="display: none">
+  <ng-container *ngFor="let addservice of addservice_array">
+    <div [id]="addservice.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container *ngIf="addservice.modus == 'NEW'">
+            {{ "SERVICE_HINZUFUEGEN" | translate }}
+
+          </ng-container>
+          <ng-container *ngIf="addservice.modus == 'EDIT'">
+
+            {{ "SERVICE_BEARBEITEN" | translate }}
+          </ng-container>
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select [disabled]="addservice.modus == 'EDIT'" [options]="optionsSelectFilter"
+                        headerText="Services" class="vsb-box-input-primary"
+                        (onInit)="checkIfServiceInList(addservice.dienstleistung, addservice.list_kundendienstleistungen)"
+                        (onSet)="set_dienstleistung(addservice)"
+                        [(ngModel)]="addservice.dienstleistung.DLFOPTIO_DLFAUKDN" [touchUi]="false"
+                        [data]="addservice.list_kundendienstleistungen">
+                        {{ "SERVICE" | translate }}
+                      </mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [(ngModel)]="addservice.dienstleistung.DLFBEPKT"
+                        [data]="services_betriebspunkte" [touchUi]="false">
+                        {{ "BETRIEBSPUNKT" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [(ngModel)]="addservice.dienstleistung.DLFRECKZ"
+                        [data]="services_rechnungskennzeichen" [touchUi]="false">
+                        {{ "RECHNUNGSKENNZEICHEN" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+
+                      <ng-container *ngIf="addservice.modus == 'EDIT'">
+                        <mbsc-calendar class="vsb-box-input-normal" [buttons]="['set', 'clear', 'cancel', 'now']"
+                          [disabled]="addservice.dienstleistung.DLFRENR != '0'"
+                          (onInit)="onShowDate(addservice.dienstleistung, 'DLFERLDA')"
+                          [(ngModel)]="addservice.dienstleistung.DLFERLDA" display="bubble" [touchUi]="false"> {{
+                          "ERLEDIGT_AM" |
+                          translate }}
+                        </mbsc-calendar>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <ng-container *ngIf="addservice.dienstleistung.DITYP == '400'">
+                    <mbsc-form-group-title> {{ "KRAFTSTOFF" | translate }}</mbsc-form-group-title>
+                    <div class="mbsc-row">
+                      <div class="mbsc-col-md-6 mbsc-col-12">
+                        <mbsc-select class="vsb-box-input-normal" [(ngModel)]="addservice.dienstleistung.DLFKENDB"
+                          [data]="services_kraftstoffarten" [touchUi]="false">
+                          {{ "KRAFTSTOFFART" | translate }}</mbsc-select>
+                      </div>
+                      <div class="mbsc-col-md-6 mbsc-col-12">
+                        <mbsc-input class="vsb-box-input-normal" type="number"
+                          [(ngModel)]="addservice.dienstleistung.DLFLITER" placeholder="Anzahl"> {{ "LITERANZAHL" |
+                          translate }}</mbsc-input>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <mbsc-form-group-title>{{ "KUNDE" | translate }}</mbsc-form-group-title>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText="{{ 'AUFTRAGSKUNDE' | translate }}" (onFilter)="
+                          getInputFilterKundeService(addservice, $event)
+                        " [(ngModel)]="addservice.dienstleistung.DLFAUKDN" [data]="addservice.services_kunden">
+                        {{ "AUFTRAGSKUNDE" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText=" {{ 'RECHNUNGSKUNDE' | translate }}" (onFilter)="
+                          getInputFilterKundeService(addservice, $event)
+                        " [(ngModel)]="addservice.dienstleistung.DLFREKDN" [data]="addservice.services_kunden">
+                        {{ "RECHNUNGSKUNDE" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <mbsc-form-group *ngIf="false"    collapsible #contactDetails>
+                    <mbsc-form-group-title>{{ "WEITERE_DATEN" | translate }}</mbsc-form-group-title>
+                    <mbsc-form-group-content>
+                      <!--        <mbsc-input [disabled]="true" class="vsb-box-input-normal"
+                        placeholder="{{ 'SERVICEPAKET' | translate }}"> {{ "SERVICEPAKET" | translate }}
+                      </mbsc-input>
+                      <mbsc-input [disabled]="true" class="vsb-box-input-normal"
+                        [(ngModel)]="addservice.dienstleistung.DLFSEDAT" placeholder="Gesendet an"> {{
+                        "GESENDET_AN_/_DATUM" | translate }}</mbsc-input>
+                      <mbsc-input [disabled]="true" class="vsb-box-input-normal"
+                        placeholder="{{ 'PREIS_/_WÄHRUNG' | translate }}"> {{ "PREIS_/_WÄHRUNG" | translate }}
+                      </mbsc-input>
+                      -->
+                      <mbsc-input [disabled]="true" class="vsb-box-input-normal"
+                        [(ngModel)]="addservice.dienstleistung.DLFRENR_DLFREDAT"
+                        placeholder="{{ 'RECHNUNGSNUMMER_/_DATUM' | translate }}">
+                        {{ "RECHNUNGSNUMMER_/_DATUM" | translate }}</mbsc-input>
+                    </mbsc-form-group-content>
+                  </mbsc-form-group>
+                </div>
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="
+              checkIfServiceSpeichernButtonDisabled(addservice.dienstleistung)
+            " (click)="saveService(addservice)" class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            <ng-container *ngIf="addservice.modus == 'NEW'">
+              {{ "SERVICE_HINZUFUEGEN" | translate }}
+            </ng-container>
+            <ng-container *ngIf="addservice.modus == 'EDIT'">
+              {{ "SERVICE_SPEICHERN" | translate }}  
+            </ng-container>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngFor="let addpaket of addpaket_array">
+    <div [id]="addpaket.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container *ngIf="addpaket.modus == 'NEW'">
+            {{ "PAKET_HINZUFUEGEN" | translate }}
+          </ng-container>
+          <ng-container *ngIf="addpaket.modus == 'EDIT'">
+            {{ "PAKET_BEARBEITEN" | translate }}
+          </ng-container>
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select [disabled]="addpaket.modus == 'EDIT'" [options]="optionsSelectFilter"
+                        headerText="Services" class="vsb-box-input-primary" (onSet)="set_paket(addpaket)"
+                        [(ngModel)]="addpaket.paket.ASKKEY30" [touchUi]="false" [data]="addpaket.list_pakete"> {{
+                        "PAKET" | translate }}
+                      </mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="pointer-events: none">
+                      <mbsc-select [disabled]="true" class="vsb-box-input-normal" [options]="optionsSelectFilter"
+                        [touchUi]="false" headerText="Auftragskunden" [(ngModel)]="addpaket.paket.ASKKNDNR"
+                        [data]="addpaket.pakete_kunden"> {{
+                        "AUFTRAGSKUNDE_SERVICEPAKET" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [(ngModel)]="addpaket.paket.KSPRECKZ"
+                        [data]="services_rechnungskennzeichen" [touchUi]="false">
+                        {{ "RECHNUNGSKENNZEICHEN" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12"></div>
+                  </div>
+
+                  <mbsc-form-group-title>{{ "KUNDE" | translate }}</mbsc-form-group-title>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText="Auftragskunden" (onFilter)="getInputFilterKundePaket(addpaket, $event)"
+                        [(ngModel)]="addpaket.paket.DLFAUKDN" [data]="addpaket.pakete_kunden">
+                        {{ "AUFTRAGSKUNDE" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText="Rechnungskunden" (onFilter)="getInputFilterKundePaket(addpaket, $event)"
+                        [(ngModel)]="addpaket.paket.DLFREKDN" [data]="addpaket.pakete_kunden">
+                        {{ "RECHNUNGSKUNDE" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="checkIfServiceSpeichernButtonDisabled(addpaket.paket)" (click)="savePaket(addpaket)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            <ng-container *ngIf="addpaket.modus == 'NEW'">
+              {{ "PAKET_HINZUFUEGEN" | translate }}
+            </ng-container>
+            <ng-container *ngIf="addpaket.modus == 'EDIT'">
+              {{ "PAKET_SPEICHERN" | translate }}
+            </ng-container>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngFor="let addlager of addlager_array">
+    <div [id]="addlager.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container *ngIf="addlager.modus == 'NEW'">
+            {{ "LAGER_HINZUFUEGEN" | translate }}
+          </ng-container>
+          <ng-container *ngIf="addlager.modus == 'EDIT'">
+            {{ "LAGER_BEARBEITEN" | translate }}
+          </ng-container>
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select [disabled]="addlager.modus == 'EDIT'" class="vsb-box-input-primary"
+                        [options]="optionsSelectFilter" headerText="Auftragskunden" [touchUi]="false"
+                        (onSet)="set_lagerkunde(addlager)" (onFilter)="
+                          getInputFilterKundeLager(addlager, $event, 'LADKNDNR')
+                        " [(ngModel)]="addlager.lager.LADKNDNR" [data]="addlager.lager_kunden">{{ "AUFTRAGSKUNDE" |
+                        translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter"
+                        headerText="Rechnungskunden" [touchUi]="false" (onFilter)="
+                          getInputFilterKundeLager(addlager, $event, 'LADREKDN')
+                        " [(ngModel)]="addlager.lager.LADREKDN" [data]="addlager.lager_rechnungskunden">{{
+                        "RECHNUNGSKUNDE" | translate }}
+                      </mbsc-select>
+                    </div>
+                  </div>
+
+                  <mbsc-form-group-title>Lager</mbsc-form-group-title>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" (onSet)="set_lagerbetriebspunkt(addlager)"
+                        [options]="optionsSelectFilter" [(ngModel)]="addlager.lager.LADBEPKT" [touchUi]="false"
+                        [data]="lager_betriebspunkte">
+                        {{ "BETRIEBSPUNKT" | translate }}</mbsc-select>
+                    </div>
+
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter"
+                        [(ngModel)]="addlager.lager.LADOPTIO" [touchUi]="false"
+                        [data]="addlager.list_lagerdienstleistungen">
+                        {{ "LAGERDIENSTLEISTUNG" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-calendar class="vsb-box-input-normal" (onInit)="onShowDate(addlager.lager, 'LADEIDAT')"
+                        [(ngModel)]="addlager.lager.LADEIDAT" [buttons]="['set', 'clear', 'cancel', 'now']"
+                        (onBeforeShow)="calendarLagerMinMaxBeforeShow(viewLagerAusgangsdatum, addlager.lager.LADEIDAT, lager_mindatum_lagereingangsdatum, lager_maxdatum_lagereingangsdatum)"
+                        display="bubble" placeholder="Eingangsdatum auswählen..."> {{ "EINGANGSDATUM" | translate }}
+                      </mbsc-calendar>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-calendar class="vsb-box-input-normal" [buttons]="['set', 'clear', 'cancel', 'now']"
+                        (onInit)="onShowDate(addlager.lager, 'LADAUDAT')" [(ngModel)]="addlager.lager.LADAUDAT"
+                        [touchUi]="false" #viewLagerAusgangsdatum="mobiscroll"
+                        (onBeforeShow)="calendarLagerMinMaxBeforeShow(viewLagerAusgangsdatum, addlager.lager.LADAUDAT, lager_mindatum_lagerausgangsdatum, lager_maxdatum_lagerausgangsdatum)"
+                        display="bubble" placeholder="Ausgangsdatum auswählen..."> {{ "AUSGANGSDATUM" | translate
+                        }}</mbsc-calendar>
+                    </div>
+                  </div>
+
+                  <!--         <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-date class="vsb-box-input-normal" [options]="optionsDateClearButton"
+                        (onInit)="onShowDate(addlager.lager, 'LADS1DAT')" [(ngModel)]="addlager.lager.LADS1DAT"
+                        [touchUi]="false" display="bubble" placeholder="Lagersendedatum auswählen..."> {{
+                        "LAGERSENDEDATUM_EDI" | translate }}</mbsc-date>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12"></div>
+                  </div>
+-->
+                  <mbsc-form-group-title>Berechnung</mbsc-form-group-title>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-switch class="vsb-box-switch" [(ngModel)]="addlager.lager.LADHANBE" color="primary">
+                        {{ "LAGERHANDLING_VERRECHNET" | translate }}
+                      </mbsc-switch>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                       <mbsc-date class="vsb-box-input-normal" disabled [options]="optionsDateClearButton"
+                        (onInit)="onShowDate(addlager.lager, 'LADBEDAT')" [(ngModel)]="addlager.lager.LADBEDAT"
+                        display="bubble" [touchUi]="false" placeholder="{{ 'BERECHNET BIS - DATUM' |
+                        translate }}"> {{ "BERECHNET BIS - DATUM" |
+                        translate }}
+                      </mbsc-date> 
+                    </div>
+                  </div>
+
+                  <mbsc-form-group collapsible>
+                    <mbsc-form-group-title>{{ "WEITERE_DATEN" | translate }}</mbsc-form-group-title>
+                    <mbsc-form-group-content>
+                      <mbsc-input class="vsb-box-input-normal" [disabled]="true"
+                        [(ngModel)]="addlager.lager.LADRENR_LADREDAT"
+                        placeholder="{{'RECHNUNGSNUMMER_/_DATUM' | translate}}"> {{
+                        "RECHNUNGSNUMMER_/_DATUM" | translate }}</mbsc-input>
+                    </mbsc-form-group-content>
+                  </mbsc-form-group>
+                </div>
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="checkIfLagerSpeichernButtonDisabled(addlager.lager)" (click)="saveLager(addlager)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            <ng-container *ngIf="addlager.modus == 'NEW'">
+              {{ "LAGER_HINZUFUEGEN" | translate }}
+            </ng-container>
+            <ng-container *ngIf="addlager.modus == 'EDIT'">
+              {{ "LAGER_SPEICHERN" | translate }}
+            </ng-container>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngFor="let addsperre of addsperre_array">
+    <div [id]="addsperre.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container *ngIf="addsperre.modus == 'NEW'">
+            {{ "SPERRE_HINZUFUEGEN" | translate }}
+          </ng-container>
+          <ng-container *ngIf="addsperre.modus == 'EDIT'">
+            {{ "SPERRE_BEARBEITEN" | translate }}
+          </ng-container>
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-12 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-primary" [options]="optionsSelectFilter" headerText="Sperre"
+                        [touchUi]="false" [(ngModel)]="addsperre.sperre.FZHSPCOD" [data]="addsperre.list_sperrcodes"> {{
+                        "SPERRE" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <mbsc-form-group-title> {{ "DETAILS" | translate }}</mbsc-form-group-title>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-12 mbsc-col-12">
+                      <mbsc-input class="vsb-box-input-normal" type="text" [(ngModel)]="addsperre.sperre.FZHVERU"
+                        placeholder="Verursacher">{{ "VERURSACHER" | translate }}</mbsc-input>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="checkIfSperreSpeichernButtonDisabled(addsperre.sperre)" (click)="saveSperre(addsperre)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            <ng-container *ngIf="addsperre.modus == 'NEW'">
+              {{ "SPERRE_HINZUFUEGEN" | translate }}
+            </ng-container>
+            <ng-container *ngIf="addsperre.modus == 'EDIT'">
+              {{ "SPERRE_SPEICHERN" | translate }}
+            </ng-container>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+
+  <ng-container *ngFor="let fzg_umbuchen of fzgumbuchen_array">
+    <div [id]="fzg_umbuchen.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container>
+            {{ "FAHRZEUG_UMBUCHEN" | translate }}
+          </ng-container>
+
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+
+
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+
+                  <h5 class="font-strong">
+                    {{'AKTUELLER_STELLPLATZ' | translate}}: <br> <span
+                      style="font-weight: 700">{{fzg_umbuchen.fzg_info.PLAZONE}} / {{fzg_umbuchen.fzg_info.PLAREIHE}} /
+                      {{fzg_umbuchen.fzg_info.PLAPLATZ}}</span>
+                  </h5>
+
+                  <div [class.content-deaktivieren]="fzg_umbuchen.modus == '1'">
+                    <mbsc-form-group-title>{{'NEUER_PLATZ' | translate}}:</mbsc-form-group-title>
+
+                    <div class="mbsc-row">
+                      <div class="mbsc-col-md-12 mbsc-col-12">
+                        <mbsc-select #selectZoneElement [options]="optionsSelectFilter"
+                          (onSet)="setFzgUmbuchenZone(fzg_umbuchen)" [(ngModel)]="fzg_umbuchen.fzg_info.ZONE_NEU"
+                          headerText="Zone" [touchUi]="false" [buttons]="['clear']"
+                          (onClear)="onClearSelect2(selectZoneElement, fzg_umbuchen.fzg_info, 'ZONE_NEU', null)"
+                          [data]="fzg_umbuchen.zone_list"> {{ "ZONE" | translate }}</mbsc-select>
+                      </div>
+                    </div>
+                    <div class="mbsc-row">
+                      <div class="mbsc-col-md-12 mbsc-col-12">
+                        <mbsc-select #selectReiheElement [options]="optionsSelectFilter"
+                          (onSet)="setFzgUmbuchenReihe(fzg_umbuchen)"
+                          [disabled]="fzg_umbuchen.fzg_info.ZONE_NEU == null"
+                          [(ngModel)]="fzg_umbuchen.fzg_info.REIHE_NEU" headerText="Zone" [touchUi]="false"
+                          [buttons]="['clear']"
+                          (onClear)="onClearSelect2(selectReiheElement, fzg_umbuchen.fzg_info, 'REIHE_NEU', null)"
+                          [data]="fzg_umbuchen.reihe_list"> {{ "REIHE" | translate }}</mbsc-select>
+                      </div>
+                    </div>
+                    <div class="mbsc-row">
+                      <div class="mbsc-col-md-12 mbsc-col-12">
+                        <mbsc-select #selectPlatzElement [options]="optionsSelectFilter"
+                          [disabled]="fzg_umbuchen.fzg_info.ZONE_NEU == null || fzg_umbuchen.fzg_info.REIHE_NEU == null"
+                          [(ngModel)]="fzg_umbuchen.fzg_info.PLATZ_NEU" headerText="Zone" [touchUi]="false"
+                          [buttons]="['clear']"
+                          (onClear)="onClearSelect2(selectPlatzElement, fzg_umbuchen.fzg_info, 'PLATZ_NEU', null)"
+                          [data]="fzg_umbuchen.platz_list"> {{ "PLATZ" | translate }}</mbsc-select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-3" *ngIf="fzg_umbuchen.modus == '1'">
+                    <h5 class="font-strong">
+                      {{'NEUER_STELLPLATZ' | translate}}:: <br> <span class="text-primary"
+                        style="font-weight: 700; font-size: 28px">{{fzg_umbuchen.fzg_info.PLAZONE_NEU}} /
+                        {{fzg_umbuchen.fzg_info.PLAREIHE_NEU}} / {{fzg_umbuchen.fzg_info.PLAPLATZ_NEU}}</span>
+                    </h5>
+                  </div>
+                </div>
+
+              </div>
+
+
+
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button *ngIf="fzg_umbuchen.modus == '0'" [disabled]="fzg_umbuchen.fzg_info.ZONE_NEU == null"
+            (click)="executeFahrzeugUmbuchen(fzg_umbuchen)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            {{ "FAHRZEUG_UMBUCHEN" | translate }}
+          </button>
+          <button *ngIf="fzg_umbuchen.modus == '1'" (click)="popupFzgList_closeWinbox(fzg_umbuchen)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            {{ "FENSTER_SCHLIESSEN" | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+
+
+  <ng-container *ngFor="let addausstattung of addsausstattung_array">
+    <div [id]="addausstattung.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container *ngIf="addausstattung.modus == 'NEW'">
+            {{ "AUSSTATTUNG_HINZUFUEGEN" | translate }}
+          </ng-container>
+          <ng-container *ngIf="addausstattung.modus == 'EDIT'">
+            {{ "AUSSTATTUNG_BEARBEITEN" | translate }}
+          </ng-container>
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-12 mbsc-col-12">
+                      <mbsc-select class="vsb-box-input-primary" [options]="optionsSelectFilter"
+                        headerText=" {{ 'AUSSTATTUNG' | translate }}" [touchUi]="false"
+                        [(ngModel)]="addausstattung.sperre.value" [data]="addausstattung.list_sperrcodes"> {{
+                        "AUSSTATTUNG" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <!-- <mbsc-form-group-title>Details</mbsc-form-group-title>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-12 mbsc-col-12">
+                      <mbsc-input
+                        class="vsb-box-input-normal"
+                        type="text"
+                        [(ngModel)]="addausstattung.sperre.FZHVERU"
+                        placeholder="{{ "VERURSACHER" | translate }}"
+                        >{{ "VERURSACHER" | translate }}</mbsc-input
+                      >
+                    </div>
+                  </div> -->
+                </div>
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="addausstattung.sperre.AUSAUSTA =='' || addausstattung.sperre.value ==null || addausstattung.sperre.value =='' " (click)="saveAusstattung(addausstattung)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            <ng-container   *ngIf="addausstattung.modus == 'NEW'">
+              {{ "AUSSTATTUNG_HINZUFUEGEN" | translate }}
+            </ng-container>
+            <ng-container *ngIf="addausstattung.modus == 'EDIT'">
+              {{ "AUSSTATTUNG_SPEICHERN" | translate }}
+            </ng-container>
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+
+  <div id="fzglist-addservice-winbox" *ngIf="fzglist_addservice_object.active">
+    <div id="vsb-dialog-header">
+      <h3 class="vsb-dialog-header-text"> {{ "SERVICE_FUER_FAHRZEUGE_HINZUFUEGEN" | translate }}</h3>
+    </div>
+    <div class="vsb-dialog-content top-ohne-tabs">
+      <mbsc-form [options]="multi">
+        <div class="mbsc-grid mbsc-grid-fixed">
+          <mbsc-form-group>
+            <div class="mbsc-row mbsc-justify-content-center">
+              <div class="mbsc-col-md-12 mbsc-col-xl-12 mbsc-form-grid">
+                <div [class.disable-pointer-events-none]="
+                    this.fzglist_addservice_object.modus == '1'
+                  ">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-primary" [options]="optionsSelectFilter"
+                        headerText="Dienstleistung" (onFilter)="getInputFilterService($event)" [(ngModel)]="
+                          fzglist_addservice_object.dienstleistung.DLFOPTIO
+                        " (onSet)="set_fzglist_dienstleistungen()"
+                        [data]="fzglist_addservice_object.list_dienstleistungen" [touchUi]="false"> {{ "DIENSTLEISTUNG"
+                        | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText="Auftragskunde" (onFilter)="
+                          getInputFilterKundeService(
+                            fzglist_addservice_object,
+                            $event
+                          )
+                        " [(ngModel)]="
+                          fzglist_addservice_object.dienstleistung.DLFAUKDN
+                        " [data]="fzglist_addservice_object.services_kunden"
+                        filterEmptyText="Nach Begriff suchen...">{{ "DLFAUKDN" | translate }}
+                      </mbsc-select>
+                    </div>
+
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText="Rechnungskunde" (onFilter)="
+                          getInputFilterKundeService(
+                            fzglist_addservice_object,
+                            $event
+                          )
+                        " [(ngModel)]="
+                          fzglist_addservice_object.dienstleistung.DLFREKDN
+                        " [data]="fzglist_addservice_object.services_kunden"
+                        filterEmptyText="Nach Begriff suchen...">{{ "DLFREKDN" | translate }}
+                      </mbsc-select>
+                    </div>
+
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter" [touchUi]="false"
+                        headerText="Rechnungskennzeichen" [(ngModel)]="
+                          fzglist_addservice_object.dienstleistung.DLFRECKZ
+                        " [data]="fzglist_addservice_object.rechnungskennzeichen"> {{ "RECHNUNGSKENNZEICHEN" |
+                        translate }}</mbsc-select>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row" *ngIf="
+                      fzglist_addservice_object.dienstleistung.DITYP == '400'
+                    ">
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" [data]="services_kraftstoffarten" [touchUi]="false">
+                        {{ "KRAFTSTOFFART" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-input class="vsb-box-input-normal" type="number" placeholder="Anzahl"> {{ "LITERANZAHL" |
+                        translate }}
+                      </mbsc-input>
+                    </div>
+                  </div>
+                </div>
+
+                <mbsc-form-group-title>{{ "FAHRZEUGLISTE" | translate }} ({{
+                  this.fzglist_addservice_object.anzahl_fahrzeuge
+                  }})
+                </mbsc-form-group-title>
+                <div class="mbsc-row">
+                  <div class="mbsc-col-md-12 mbsc-col-12">
+                    <ag-grid-angular #addServiceFzgListGrid id="sperren_tabelle" style="height: 330px"
+                      class="ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                      [paginationAutoPageSize]="true" [defaultColDef]="addServiceFzgListGrid_defaultColDef"
+                      [suppressCellFocus]="true" [getContextMenuItems]="
+                        addServiceFzgListGrid_contextMenuItems
+                      " [rowHeight]="28" [rowData]="addServiceFzgListGrid_rowData"
+                      [rowClassRules]="addServiceFzgListGrid_rowClassRules"
+                      [columnDefs]="addServiceFzgListGrid_columnDefs"
+                      [rowSelection]="addServiceFzgListGrid_rowSelection">
+                    </ag-grid-angular>
+
+                    <ng-container *ngIf="this.fzglist_addservice_object.modus == '1'">
+                      <ul class="legend">
+                        <li><span class="green"></span> {{ "ANGELEGT" | translate }}</li>
+                        <li>
+                          <span class="orange"></span> {{ "ANGELEGT_MIT_BEMERKUNG" | translate }}
+                        </li>
+                        <li><span class="red"></span>{{ "KEINE_ANLAGE" | translate }}</li>
+                      </ul>
+                    </ng-container>
+
+                    <button [disabled]="this.fzglist_addservice_object.modus == '1'" (click)="
+                        popupFzgList_loescheElement(
+                          null,
+                          this.fzglist_addservice_object,
+                          'SERVICE'
+                        )
+                      " style="
+                        float: right;
+                        margin-top: 5px;
+                        background-color: #cccccc;
+                      " class="btn btn-sm btn-secondary btn-air">
+                      {{ "LISTE_LOESCHEN" | translate }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mbsc-form-group>
+        </div>
+      </mbsc-form>
+    </div>
+    <div class="vsb-dialog-footer" [class.lock-footer]="this.fzglist_addservice_object.lock_footer">
+      <div class="vsb-dialog-footer-wrapper">
+        <button *ngIf="this.fzglist_addservice_object.modus == '0'"
+          (click)="popupFzgList_Save(this.fzglist_addservice_object, 'SERVICE')" [disabled]="
+            checkIfServiceSpeichernButtonDisabled(
+              this.fzglist_addservice_object.dienstleistung
+            ) ||
+            this.fzglist_addservice_object.vehicles_array.length == 0 ||
+            this.fzglist_addservice_object.modus == '1'
+          " class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "SERVICE_HINZUFUEGEN" | translate }}
+        </button>
+
+        <button *ngIf="this.fzglist_addservice_object.modus == '1'"
+          (click)="popupFzgList_closeWinbox(this.fzglist_addservice_object)"
+          class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "FENSTER_SCHLIESSEN" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fzglist-addlager-winbox" *ngIf="fzglist_addlager_object.active">
+    <div id="vsb-dialog-header">
+      <h3 class="vsb-dialog-header-text"> {{ "LAGER_FUER_FAHRZEUGE_HINZUFUEGEN" | translate }}</h3>
+    </div>
+    <div class="vsb-dialog-content top-ohne-tabs">
+      <mbsc-form [options]="multi">
+        <div class="mbsc-grid mbsc-grid-fixed">
+          <mbsc-form-group>
+            <div class="mbsc-row mbsc-justify-content-center">
+              <div class="mbsc-col-md-12 mbsc-col-xl-12 mbsc-form-grid">
+                <div [class.disable-pointer-events-none]="
+                    this.fzglist_addlager_object.modus == '1'
+                  ">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-primary" [options]="optionsSelectFilter"
+                        headerText="Auftragskunden" [touchUi]="false" (onSet)="set_lagerkunde(fzglist_addlager_object)"
+                        (onFilter)="
+                          getInputFilterKundeLager(
+                            fzglist_addlager_object,
+                            $event,
+                            ''
+                          )
+                        " [(ngModel)]="fzglist_addlager_object.lager.LADKNDNR"
+                        [data]="fzglist_addlager_object.lager_kunden">{{ "AUFTRAGSKUNDE" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter"
+                        headerText="Rechnungskunden" [touchUi]="false" (onFilter)="
+                          getInputFilterKundeLager(
+                            fzglist_addlager_object,
+                            $event,
+                            ''
+                          )
+                        " [(ngModel)]="fzglist_addlager_object.lager.LADREKDN"
+                        [data]="fzglist_addlager_object.lager_kunden">{{ "RECHNUNGSKUNDE" | translate }}</mbsc-select>
+                    </div>
+
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" (onSet)="
+                          set_lagerbetriebspunkt(fzglist_addlager_object)
+                        " [options]="optionsSelectFilter" [(ngModel)]="fzglist_addlager_object.lager.LADBEPKT"
+                        [touchUi]="false" [data]="fzglist_addlager_object.lager_betriebspunkte">
+                        {{ "BETRIEBSPUNKT" | translate }}</mbsc-select>
+                    </div>
+
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-select class="vsb-box-input-normal" [options]="optionsSelectFilter"
+                        [(ngModel)]="fzglist_addlager_object.lager.LADOPTIO" [touchUi]="false" [data]="
+                          fzglist_addlager_object.list_lagerdienstleistungen
+                        ">
+                        {{ "LAGERDIENSTLEISTUNG" | translate }}</mbsc-select>
+                    </div>
+                  </div>
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-calendar class="vsb-box-input-normal" (onInit)="
+                          onShowDate(fzglist_addlager_object.lager, 'LADEIDAT')
+                        " [(ngModel)]="fzglist_addlager_object.lager.LADEIDAT" [touchUi]="false"
+                        [options]="optionsDateClearButton" [min]="
+                          fzglist_addlager_object.lager_mindatum_lagereingangsdatum
+                        " [max]="
+                          fzglist_addlager_object.lager_maxdatum_lagereingangsdatum
+                        " display="bubble" placeholder="Eingangsdatum auswählen...">{{ "EINGANGSDATUM" | translate }}
+                      </mbsc-calendar>
+                    </div>
+                    <div class="mbsc-col-md-3 mbsc-col-3">
+                      <mbsc-calendar class="vsb-box-input-normal" [options]="optionsDateClearButton" (onInit)="
+                          onShowDate(fzglist_addlager_object.lager, 'LADAUDAT')
+                        " [(ngModel)]="fzglist_addlager_object.lager.LADAUDAT" [touchUi]="false"
+                        #viewLagerAusgangsdatum="mobiscroll" [min]="
+                          fzglist_addlager_object.lager_mindatum_lagerausgangsdatum
+                        " [max]="
+                          fzglist_addlager_object.lager_maxdatum_lagerausgangsdatum
+                        " display="bubble" placeholder="Ausgangsdatum auswählen...">{{ "Ausgangsdatum" | translate }}
+                      </mbsc-calendar>
+                    </div>
+
+                    <!--  <div class="mbsc-col-md-2 mbsc-col-2">
+                      <mbsc-date class="vsb-box-input-normal" [options]="optionsDateClearButton" (onInit)="
+                          onShowDate(fzglist_addlager_object.lager, 'LADS1DAT')
+                        " [(ngModel)]="fzglist_addlager_object.lager.LADS1DAT" [touchUi]="false" display="bubble"
+                        placeholder="Lagersendedatum auswählen...">{{ "SENDEDATUM_EDI" | translate }}</mbsc-date>
+                    </div> -->
+
+                     <div class="mbsc-col-md-2 mbsc-col-2">
+                      <mbsc-calendar class="vsb-box-input-normal" [disabled]="true"  [options]="optionsDateClearButton" (onInit)="
+                          onShowDate(fzglist_addlager_object.lager, 'LADBEDAT')
+                        " [(ngModel)]="fzglist_addlager_object.lager.LADBEDAT" display="bubble" [touchUi]="false"
+                        placeholder="Berechnet bis...">{{ "BERECHNET_BIS" | translate }}</mbsc-calendar>
+                    </div> 
+
+                    <div class="mbsc-col-md-4 mbsc-col-4">
+                      <mbsc-switch class="vsb-box-switch" [(ngModel)]="fzglist_addlager_object.lager.LADHANBE"
+                        color="primary">
+                        {{ "LAGERHANDLING_VERRECHNET" | translate }}
+                      </mbsc-switch>
+                    </div>
+                  </div>
+                </div>
+
+                <mbsc-form-group-title>{{ "FAHRZEUGLISTE" | translate }} ({{
+                  this.fzglist_addlager_object.anzahl_fahrzeuge
+                  }})
+                </mbsc-form-group-title>
+                <div class="mbsc-row">
+                  <div class="mbsc-col-md-12 mbsc-col-12">
+                    <ag-grid-angular #addLagerFzgListGrid id="sperren_tabelle" style="height: 330px"
+                      class="ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                      [paginationAutoPageSize]="true" [defaultColDef]="addLagerFzgListGrid_defaultColDef"
+                      [suppressCellFocus]="true" [getContextMenuItems]="
+                        addLagerFzgListGrid_contextMenuItems
+                      " [rowHeight]="28" [rowData]="addLagerFzgListGrid_rowData"
+                      [rowClassRules]="addLagerFzgListGrid_rowClassRules" [columnDefs]="addLagerFzgListGrid_columnDefs"
+                      [rowSelection]="addLagerFzgListGrid_rowSelection">
+                    </ag-grid-angular>
+
+                    <ng-container *ngIf="this.fzglist_addlager_object.modus == '1'">
+                      <ul class="legend">
+                        <li><span class="green"></span>{{ "ANGELEGT" | translate }}</li>
+                        <li>
+                          <span class="orange"></span> {{ "ANGELEGT_MIT_BEMERKUNG" | translate }}
+                        </li>
+                        <li><span class="red"></span>{{ "KEINE_ANLAGE" | translate }}</li>
+                      </ul>
+                    </ng-container>
+
+                    <button [disabled]="this.fzglist_addlager_object.modus == '1'" (click)="
+                        popupFzgList_loescheElement(
+                          null,
+                          this.fzglist_addlager_object,
+                          'LAGER'
+                        )
+                      " style="
+                        float: right;
+                        margin-top: 5px;
+                        background-color: #cccccc;
+                      " class="btn btn-sm btn-secondary btn-air">
+                      Liste löschen
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mbsc-form-group>
+        </div>
+      </mbsc-form>
+    </div>
+    <div class="vsb-dialog-footer" [class.lock-footer]="this.fzglist_addlager_object.lock_footer">
+      <div class="vsb-dialog-footer-wrapper">
+        <button *ngIf="this.fzglist_addlager_object.modus == '0'"
+          (click)="popupFzgList_Save(this.fzglist_addlager_object, 'LAGER')" [disabled]="
+            checkIfLagerSpeichernButtonDisabled(
+              this.fzglist_addlager_object.lager
+            ) ||
+            this.fzglist_addlager_object.vehicles_array.length == 0 ||
+            this.fzglist_addlager_object.modus == '1'
+          " class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "LAGER_HINZUFUEGEN" | translate }}
+        </button>
+
+        <button *ngIf="this.fzglist_addlager_object.modus == '1'"
+          (click)="popupFzgList_closeWinbox(this.fzglist_addlager_object)"
+          class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "FENSTER_SCHLIESSEN" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="fzglist-addsperre-winbox" *ngIf="fzglist_addsperre_object.active">
+    <div id="vsb-dialog-header">
+      <h3 class="vsb-dialog-header-text">{{ "SPERRE_FUER_FAHRZEUGE_HINZUFUEGEN" | translate }}</h3>
+    </div>
+    <div class="vsb-dialog-content top-ohne-tabs">
+      <mbsc-form [options]="multi">
+        <div class="mbsc-grid mbsc-grid-fixed">
+          <mbsc-form-group>
+            <div class="mbsc-row mbsc-justify-content-center">
+              <div class="mbsc-col-md-12 mbsc-col-xl-12 mbsc-form-grid">
+                <div [class.disable-pointer-events-none]="
+                    this.fzglist_addsperre_object.modus == '1'
+                  ">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-4 mbsc-col-4">
+                      <mbsc-select class="vsb-box-input-primary" [options]="optionsSelectFilter" headerText="Sperre"
+                        [touchUi]="false" [(ngModel)]="fzglist_addsperre_object.sperre.FZHSPCOD"
+                        [data]="fzglist_addsperre_object.list_sperrcodes">{{ "SPERRE" | translate }}</mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-4 mbsc-col-4">
+                      <mbsc-input class="vsb-box-input-normal" type="text"
+                        [(ngModel)]="fzglist_addsperre_object.sperre.FZHVERU" placeholder="Verursacher">{{ "VERURSACHER"
+                        | translate }}
+                      </mbsc-input>
+                    </div>
+                  </div>
+                </div>
+
+                <mbsc-form-group-title>{{ "FAHRZEUGLISTE" | translate }} ({{
+                  this.fzglist_addsperre_object.anzahl_fahrzeuge
+                  }})
+                </mbsc-form-group-title>
+                <div class="mbsc-row">
+                  <div class="mbsc-col-md-12 mbsc-col-12">
+                    <ag-grid-angular #addSperreFzgListGrid id="sperren_tabelle" style="height: 330px"
+                      class="ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                      [paginationAutoPageSize]="true" [defaultColDef]="addSperreFzgListGrid_defaultColDef"
+                      [suppressCellFocus]="true" [getContextMenuItems]="
+                        addSperreFzgListGrid_contextMenuItems
+                      " [rowHeight]="28" [rowData]="addSperreFzgListGrid_rowData"
+                      [rowClassRules]="addSperreFzgListGrid_rowClassRules"
+                      [columnDefs]="addSperreFzgListGrid_columnDefs" [rowSelection]="addSperreFzgListGrid_rowSelection">
+                    </ag-grid-angular>
+
+                    <ng-container *ngIf="this.fzglist_addsperre_object.modus == '1'">
+                      <ul class="legend">
+                        <li><span class="green"></span>{{ "ANGELEGT" | translate }}</li>
+                        <li>
+                          <span class="orange"></span> {{ "ANGELEGT_MIT_BEMERKUNG" | translate }}
+                        </li>
+                        <li><span class="red"></span>{{ "KEINE_ANLAGE" | translate }}</li>
+                      </ul>
+                    </ng-container>
+
+                    <button [disabled]="this.fzglist_addsperre_object.modus == '1'" (click)="
+                        popupFzgList_loescheElement(
+                          null,
+                          this.fzglist_addsperre_object,
+                          'SPERRE'
+                        )
+                      " style="
+                        float: right;
+                        margin-top: 5px;
+                        background-color: #cccccc;
+                      " class="btn btn-sm btn-secondary btn-air">
+                      {{ "LISTE_LOESCHEN" | translate }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mbsc-form-group>
+        </div>
+      </mbsc-form>
+    </div>
+    <div class="vsb-dialog-footer" [class.lock-footer]="this.fzglist_addsperre_object.lock_footer">
+      <div class="vsb-dialog-footer-wrapper">
+        <button *ngIf="this.fzglist_addsperre_object.modus == '0'"
+          (click)="popupFzgList_Save(this.fzglist_addsperre_object, 'SPERRE')" [disabled]="
+            checkIfSperreSpeichernButtonDisabled(
+              this.fzglist_addsperre_object.sperre
+            ) ||
+            this.fzglist_addsperre_object.vehicles_array.length == 0 ||
+            this.fzglist_addsperre_object.modus == '1'
+          " class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "SPERRE_HINZUFUEGEN" | translate }}
+        </button>
+
+        <button *ngIf="this.fzglist_addsperre_object.modus == '1'"
+          (click)="popupFzgList_closeWinbox(this.fzglist_addsperre_object)"
+          class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "FENSTER_SCHLIESSEN" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <div id="fzglist-changetermin-winbox" *ngIf="fzglist_changetermin_object.active">
+    <div id="vsb-dialog-header">
+      <h3 class="vsb-dialog-header-text">{{ "TERMIN_FUER_FAHRZEUGE_AENDERN" | translate }}</h3>
+    </div>
+    <div class="vsb-dialog-content top-ohne-tabs">
+      <mbsc-form [options]="multi">
+        <div class="mbsc-grid mbsc-grid-fixed">
+          <mbsc-form-group>
+            <div class="mbsc-row mbsc-justify-content-center">
+              <div class="mbsc-col-md-12 mbsc-col-xl-12 mbsc-form-grid">
+                <div [class.disable-pointer-events-none]="
+                    this.fzglist_changetermin_object.modus == '1'
+                  ">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-4 mbsc-col-4">
+                      <mbsc-datetime class="vsb-box-input-normal"
+                        [(ngModel)]="this.fzglist_changetermin_object.TERMINDATUM" [touchUi]="false" display="bubble"
+                        placeholder="Eingangsdatum auswählen..."> {{ "TERMINDATUM" | translate }}
+                      </mbsc-datetime>
+                    </div>
+                  </div>
+                </div>
+
+                <mbsc-form-group-title>{{ "FAHRZEUGLISTE" | translate }} ({{
+                  this.fzglist_changetermin_object.anzahl_fahrzeuge
+                  }})
+                </mbsc-form-group-title>
+                <div class="mbsc-row">
+                  <div class="mbsc-col-md-12 mbsc-col-12">
+                    <ag-grid-angular #changeTerminFzgListGrid style="height: 330px"
+                      class="ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                      [paginationAutoPageSize]="true" [defaultColDef]="changeTerminFzgListGrid_defaultColDef"
+                      [suppressCellFocus]="true" [getContextMenuItems]="
+                        changeTerminFzgListGrid_contextMenuItems
+                      " [rowHeight]="28" [rowData]="changeTerminFzgListGrid_rowData"
+                      [rowClassRules]="changeTerminFzgListGrid_rowClassRules"
+                      [columnDefs]="changeTerminFzgListGrid_columnDefs"
+                      [rowSelection]="changeTerminFzgListGrid_rowSelection">
+                    </ag-grid-angular>
+
+                    <ng-container *ngIf="this.fzglist_changetermin_object.modus == '1'">
+                      <ul class="legend">
+                        <li><span class="green"></span> {{ "ANGELEGT" | translate }}</li>
+                        <li><span class="red"></span>{{ "KEINE_ANLAGE" | translate }}</li>
+                      </ul>
+                    </ng-container>
+
+                    <button [disabled]="this.fzglist_changetermin_object.modus == '1'" (click)="
+                        popupFzgList_loescheElement(
+                          null,
+                          this.fzglist_changetermin_object,
+                          'TERMIN'
+                        )
+                      " style="
+                        float: right;
+                        margin-top: 5px;
+                        background-color: #cccccc;
+                      " class="btn btn-sm btn-secondary btn-air">
+                      {{ "LISTE_LOESCHEN" | translate }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mbsc-form-group>
+        </div>
+      </mbsc-form>
+    </div>
+    <div class="vsb-dialog-footer" [class.lock-footer]="this.fzglist_changetermin_object.lock_footer">
+      <div class="vsb-dialog-footer-wrapper">
+        <button *ngIf="this.fzglist_changetermin_object.modus == '0'"
+          (click)="popupFzgList_Save(this.fzglist_changetermin_object, 'TERMIN')" [disabled]="
+            checkIfTerminSpeichernButtonDisabled(
+              this.fzglist_changetermin_object.sperre
+            ) ||
+            this.fzglist_changetermin_object.vehicles_array.length == 0 ||
+            this.fzglist_changetermin_object.modus == '1'
+          " class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "TERMIN_AENDERN" | translate }}
+        </button>
+
+        <button *ngIf="this.fzglist_changetermin_object.modus == '1'"
+          (click)="popupFzgList_closeWinbox(this.fzglist_changetermin_object)"
+          class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "FENSTER_SCHLIESSEN" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div id="fzglist-changeaddress-winbox" *ngIf="fzglist_changeaddress_object.active">
+    <div id="vsb-dialog-header">
+      <h3 class="vsb-dialog-header-text">{{ "ADRESSE_FUER_FAHRZEUGE_AENDERN" | translate }}</h3>
+    </div>
+    <div class="vsb-dialog-content top-ohne-tabs">
+      <mbsc-form [options]="multi">
+        <div class="mbsc-grid mbsc-grid-fixed">
+
+          <mbsc-form [options]="inset" class="adressen-content"
+            [class.content-deaktivieren]="fzglist_changeaddress_object.modus == '1'">
+            <div class="mbsc-grid">
+              <div class="mbsc-row mbsc-justify-content-center">
+                <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+
+                  <mbsc-form-group inset style="margin-bottom: 5px">
+                    <mbsc-switch class="adresse-active-switch"
+                      [(ngModel)]="fzglist_changeaddress_object.adressdaten.ABSENDER_ACTIVE" color="primary"
+                      style="min-width: 100% !important">{{ "ABSENDERADRESSE" | translate }}</mbsc-switch>
+                  </mbsc-form-group>
+
+                  <div *ngIf="fzglist_changeaddress_object.adressdaten.ABSENDER_ACTIVE">
+                    <mbsc-form-group inset style="margin-bottom: 0px; margin-top: 0px">
+
+                      <mbsc-segmented-group (change)="
+                        onAdressartChange('ABSENDER', fzglist_changeaddress_object.adressdaten, $event)
+                      " [(ngModel)]="fzglist_changeaddress_object.adressdaten.ABSENDER">
+                        <mbsc-segmented value="FZDABSKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                        <mbsc-segmented value="FZDABSAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                        <mbsc-segmented value="FZDABSHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+     <!--                    <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                      </mbsc-segmented-group>
+                    </mbsc-form-group>
+
+                    <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                      <mbsc-select *ngIf="fzglist_changeaddress_object.adressdaten.ABSENDER != ''" [touchUi]="false"
+                        [headerText]="getHeaderText(fzglist_changeaddress_object.adressdaten.ABSENDER)"
+                        placeholder="{{'KUNDENNUMMER' | translate}}"
+                        (onSet)="set_adresse('ABSENDER', fzglist_changeaddress_object.adressdaten)" (onFilter)="
+                        getInputFilterNummer(
+                          'ABSENDER',
+                          fzglist_changeaddress_object.adressdaten,
+                          $event
+                        )
+                      " [(ngModel)]="fzglist_changeaddress_object.adressdaten.ABSENDER_NUMMER"
+                        [data]="fzglist_changeaddress_object.adressdaten.ABSENDER_NUMMER_LIST"
+                        class="vsb-box-input-gray" [options]="selectSettings"></mbsc-select>
+
+                      <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSN1"
+                        placeholder="{{ 'NAME1' | translate }}">
+                      </mbsc-input>
+                      <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSN2"
+                        placeholder="{{ 'NAME2' | translate }}">
+                      </mbsc-input>
+
+                      <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSN3"
+                          placeholder="{{ 'NAME3' | translate }}">
+                        </mbsc-input>
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSST"
+                          placeholder="{{ 'STRASSE' | translate }}">
+                        </mbsc-input>
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSST"
+                          placeholder="{{ 'STRASSE' | translate }}">
+                        </mbsc-input>
+                      </ng-container>
+
+                      <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSN3"
+                          placeholder="{{ 'ADRESSE' | translate }} 1">
+                        </mbsc-input>
+
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSST"
+                          placeholder="{{ 'ADRESSE' | translate }} 2">
+                        </mbsc-input>
+
+                      </ng-container>
+
+                      <mbsc-select filterPlaceholderText="{{'SUCHEN2' | translate}}" [touchUi]="false" display="bubble"
+                        (onFilter)="
+                        getInputFilterOrte(
+                          'ABSENDER_ORT_LIST',
+                          adresse.adressdaten,
+                          fzglist_changeaddress_object.adressdaten.ABSENDER_ORT,
+                          $event
+                        )
+                      " [data]="fzglist_changeaddress_object.adressdaten.ABSENDER_ORT_LIST" display="bubble"
+                        [(ngModel)]="fzglist_changeaddress_object.adressdaten.ABSENDER_ORT"
+                        headerText="{{ 'ORTE' | translate }}" [filter]="true"
+                        placeholder="{{ 'ORT' | translate }}"></mbsc-select>
+                    </mbsc-form-group>
+
+                    <mbsc-form-group inset style="margin-top: 0">
+                      <div class="mbsc-row">
+                        <div class="mbsc-col-md-6 mbsc-col-12" style="padding-right: 4px">
+                          <mbsc-input [maxlength]="15" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSBK"
+                            placeholder="{{'ANSCHRIFT_KUERZEL' | translate}}"></mbsc-input>
+                        </div>
+                        <div class="mbsc-col-md-6 mbsc-col-12" style="padding-left: 4px">
+                          <mbsc-input [maxlength]="20" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDABSBO"
+                            placeholder="{{'ORT_KUERZEL' | translate}}"></mbsc-input>
+                        </div>
+                      </div>
+                    </mbsc-form-group>
+                  </div>
+                </div>
+                <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+
+                  <mbsc-form-group inset style="margin-bottom: 5px">
+                    <mbsc-switch class="adresse-active-switch"
+                      [(ngModel)]="fzglist_changeaddress_object.adressdaten.EMPFAENGER_ACTIVE" color="primary"
+                      style="min-width: 100% !important">{{ "EMPFAENGERADRESSE" | translate }}</mbsc-switch>
+                  </mbsc-form-group>
+
+                  <div *ngIf="fzglist_changeaddress_object.adressdaten.EMPFAENGER_ACTIVE">
+                    <mbsc-form-group inset style="margin-bottom: 0px; margin-top: 0px">
+                      <mbsc-segmented-group (change)="
+                        onAdressartChange(
+                          'EMPFAENGER',
+                          fzglist_changeaddress_object.adressdaten,
+                          $event
+                        )
+                      " [(ngModel)]="fzglist_changeaddress_object.adressdaten.EMPFAENGER">
+                        <mbsc-segmented value="FZDEMPKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                        <mbsc-segmented value="FZDEMPAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                        <mbsc-segmented value="FZDEMPHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+                  <!--       <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                      </mbsc-segmented-group>
+                    </mbsc-form-group>
+
+                    <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                      <mbsc-select *ngIf="fzglist_changeaddress_object.adressdaten.EMPFAENGER" [touchUi]="false"
+                        [headerText]="getHeaderText(fzglist_changeaddress_object.adressdaten.EMPFAENGER)"
+                        placeholder="{{ 'KUNDENNUMMER' | translate }}"
+                        (onSet)="set_adresse('EMPFAENGER', fzglist_changeaddress_object.adressdaten)" (onFilter)="
+                        getInputFilterNummer(
+                          'EMPFAENGER',
+                          fzglist_changeaddress_object.adressdaten,
+                          $event
+                        )
+                      " [(ngModel)]="fzglist_changeaddress_object.adressdaten.EMPFAENGER_NUMMER"
+                        [data]="fzglist_changeaddress_object.adressdaten.EMPFAENGER_NUMMER_LIST"
+                        class="vsb-box-input-gray" [options]="selectSettings"></mbsc-select>
+                      <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPN1"
+                        placeholder="{{ 'NAME1' | translate }}"></mbsc-input>
+                      <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPN2"
+                        placeholder="{{ 'NAME2' | translate }}"></mbsc-input>
+
+                      <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPN3"
+                          placeholder="{{ 'NAME3' | translate }}">
+                        </mbsc-input>
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPST"
+                          placeholder="{{ 'STRASSE' | translate }}">
+                        </mbsc-input>
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPST"
+                          placeholder="{{ 'STRASSE' | translate }}">
+                        </mbsc-input>
+                      </ng-container>
+
+                      <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPN3"
+                          placeholder="{{ 'ADRESSE' | translate }} 1">
+                        </mbsc-input>
+
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPST"
+                          placeholder="{{ 'ADRESSE' | translate }} 2">
+                        </mbsc-input>
+                      </ng-container>
+
+                      <mbsc-select filterPlaceholderText="{{ 'SUCHEN2' | translate }}" [touchUi]="false"
+                        display="bubble" (onFilter)="
+                        getInputFilterOrte(
+                          'EMPFAENGER_ORT_LIST',
+                          adresse.adressdaten,
+                          fzglist_changeaddress_object.adressdaten.EMPFAENGER_ORT,
+                          $event
+                        )
+                      " [data]="fzglist_changeaddress_object.adressdaten.EMPFAENGER_ORT_LIST"
+                        [(ngModel)]="fzglist_changeaddress_object.adressdaten.EMPFAENGER_ORT"
+                        filterPlaceholderText="{{ 'SUCHEN2' | translate }}" headerText="{{ 'ORTE' | translate }}"
+                        [filter]="true" placeholder="{{ 'ORT' | translate }}"></mbsc-select>
+                    </mbsc-form-group>
+
+                    <mbsc-form-group inset style="margin-top: 0">
+                      <div class="mbsc-row">
+                        <div class="mbsc-col-md-6 mbsc-col-12" style="padding-right: 4px">
+                          <mbsc-input [maxlength]="15" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPBK"
+                            placeholder="{{ 'ANSCHRIFT_KUERZEL' | translate }}"></mbsc-input>
+                        </div>
+                        <div class="mbsc-col-md-6 mbsc-col-12" style="padding-left: 4px">
+                          <mbsc-input [maxlength]="20" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDEMPBO"
+                            placeholder="{{ 'ORT_KUERZEL' | translate }}">
+                          </mbsc-input>
+                        </div>
+                      </div>
+                    </mbsc-form-group>
+                  </div>
+                </div>
+
+                <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+
+                  <mbsc-form-group inset style="margin-bottom: 5px">
+                    <mbsc-switch class="adresse-active-switch"
+                      [(ngModel)]="fzglist_changeaddress_object.adressdaten.LIEFERUNG_ACTIVE" color="primary"
+                      style="min-width: 100% !important">{{ "LIEFERADRESSE" | translate }}</mbsc-switch>
+                  </mbsc-form-group>
+
+                  <div *ngIf="fzglist_changeaddress_object.adressdaten.LIEFERUNG_ACTIVE">
+                    <mbsc-form-group inset style="margin-bottom: 0px; margin-top: 0px"> <mbsc-segmented-group (change)="
+                        onAdressartChange(
+                          'LIEFERUNG',
+                          fzglist_changeaddress_object.adressdaten,
+                          $event
+                        )
+                      " [(ngModel)]="fzglist_changeaddress_object.adressdaten.LIEFERUNG">
+                        <mbsc-segmented value="FZDLIEKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                        <mbsc-segmented value="FZDLIEAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                        <mbsc-segmented value="FZDLIEHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+         <!--                <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                      </mbsc-segmented-group>
+                    </mbsc-form-group>
+
+                    <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                      <mbsc-select [touchUi]="false" *ngIf="fzglist_changeaddress_object.adressdaten.LIEFERUNG"
+                        [headerText]="getHeaderText(fzglist_changeaddress_object.adressdaten.LIEFERUNG)"
+                        placeholder="Kundennummer"
+                        (onSet)="set_adresse('LIEFERUNG', fzglist_changeaddress_object.adressdaten)" (onFilter)="
+                        getInputFilterNummer(
+                          'LIEFERUNG',
+                          fzglist_changeaddress_object.adressdaten,
+                          $event
+                        )
+                      " [(ngModel)]="fzglist_changeaddress_object.adressdaten.LIEFERUNG_NUMMER"
+                        [data]="fzglist_changeaddress_object.adressdaten.LIEFERUNG_NUMMER_LIST"
+                        class="vsb-box-input-gray" [options]="selectSettings"></mbsc-select>
+                      <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEN1"
+                        placeholder="{{ 'NAME1' | translate }}">
+                      </mbsc-input>
+                      <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEN2"
+                        placeholder="{{ 'NAME2' | translate }}">
+                      </mbsc-input>
+
+                      <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEN3"
+                          placeholder="{{ 'NAME3' | translate }}">
+                        </mbsc-input>
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEST"
+                          placeholder="{{ 'STRASSE' | translate }}">
+                        </mbsc-input>
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEST"
+                          placeholder="{{ 'STRASSE' | translate }}">
+                        </mbsc-input>
+                      </ng-container>
+
+                      <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEN3"
+                          placeholder="{{ 'ADRESSE' | translate }} 1">
+                        </mbsc-input>
+
+                        <mbsc-input [maxlength]="35" [(ngModel)]="fzglist_changeaddress_object.adressdaten.FZDLIEST"
+                          placeholder="{{ 'ADRESSE' | translate }} 2">
+                        </mbsc-input>
+                      </ng-container>
+
+                      <mbsc-select [touchUi]="false" filterPlaceholderText="{{ 'SUCHEN2' | translate }}"
+                        display="bubble" (onFilter)="
+                        getInputFilterOrte(
+                          'LIEFERUNG_ORT_LIST',
+                          adresse.adressdaten,
+                          fzglist_changeaddress_object.adressdaten.LIEFERUNG_ORT,
+                          $event
+                        )
+                      " [data]="fzglist_changeaddress_object.adressdaten.LIEFERUNG_ORT_LIST"
+                        [(ngModel)]="fzglist_changeaddress_object.adressdaten.LIEFERUNG_ORT"
+                        headerText="{{ 'ORTE' | translate }}" [filter]="true" placeholder="{{ 'ORT' | translate }}">
+                      </mbsc-select>
+                    </mbsc-form-group>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mbsc-form>
+
+
+          <mbsc-form-group-title>{{ "FAHRZEUGLISTE" | translate }} ({{
+            this.fzglist_changeaddress_object.anzahl_fahrzeuge
+            }})
+          </mbsc-form-group-title>
+          <div class="mbsc-row mb-3">
+            <div class="mbsc-col-md-12 mbsc-col-12">
+              <ag-grid-angular #changeAddressFzgListGrid style="height: 330px"
+                class="ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style"
+                [paginationAutoPageSize]="true" [defaultColDef]="changeAddressFzgListGrid_defaultColDef"
+                [suppressCellFocus]="true" [getContextMenuItems]="
+                changeAddressFzgListGrid_contextMenuItems
+              " [rowHeight]="28" [rowData]="changeAddressFzgListGrid_rowData"
+                [rowClassRules]="changeAddressFzgListGrid_rowClassRules"
+                [columnDefs]="changeAddressFzgListGrid_columnDefs"
+                [rowSelection]="changeAddressFzgListGrid_rowSelection">
+              </ag-grid-angular>
+
+              <ng-container *ngIf="this.fzglist_changeaddress_object.modus == '1'">
+                <ul class="legend">
+                  <li><span class="green"></span> {{ "ANGELEGT" | translate }}</li>
+                  <li><span class="red"></span>{{ "KEINE_ANLAGE" | translate }}</li>
+                </ul>
+              </ng-container>
+
+              <button [disabled]="this.fzglist_changeaddress_object.modus == '1'" (click)="
+                  popupFzgList_loescheElement(
+                    null,
+                    this.fzglist_changeaddress_object,
+                    'ADRESSE'
+                  )
+                " style="
+                  float: right;
+                  margin-top: 5px;
+                  background-color: #cccccc;
+                " class="btn btn-sm btn-secondary btn-air">
+                {{ "LISTE_LOESCHEN" | translate }}
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </mbsc-form>
+    </div>
+    <div class="vsb-dialog-footer" [class.lock-footer]="this.fzglist_changeaddress_object.lock_footer">
+      <div class="vsb-dialog-footer-wrapper">
+        <button *ngIf="this.fzglist_changeaddress_object.modus == '0'"
+          (click)="popupFzgList_Save(this.fzglist_changeaddress_object, 'ADRESSE')" [disabled]="
+          checkIfAddresseSpeichernButtonDisabled(
+              this.fzglist_changeaddress_object.adressdaten
+            ) ||
+            this.fzglist_changeaddress_object.vehicles_array.length == 0 ||
+            this.fzglist_changeaddress_object.modus == '1'
+          " class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "ADRESSE_AENDERN" | translate }}
+        </button>
+
+        <button *ngIf="this.fzglist_changeaddress_object.modus == '1'"
+          (click)="popupFzgList_closeWinbox(this.fzglist_changeaddress_object)"
+          class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "FENSTER_SCHLIESSEN" | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <ng-container *ngFor="let adresse of adressen_array">
+    <div [id]="adresse.winbox_id">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">{{ "ADRESSE_AENDERN" | translate }}</h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="inset" class="adressen-content">
+          <div class="mbsc-grid">
+            <div class="mbsc-row mbsc-justify-content-center">
+              <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+                <mbsc-form-group inset style="margin-bottom: 5px">
+                  <mbsc-form-group-title>{{ "ABSENDERADRESSE" | translate }}</mbsc-form-group-title>
+                  <mbsc-segmented-group (change)="
+                      onAdressartChange('ABSENDER', adresse.adressdaten, $event)
+                    " [(ngModel)]="adresse.adressdaten.ABSENDER">
+                    <mbsc-segmented value="FZDABSKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDABSAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDABSHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+<!--                     <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                  </mbsc-segmented-group>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                  <mbsc-select *ngIf="adresse.adressdaten.ABSENDER != ''" [touchUi]="false"
+                    [headerText]="getHeaderText(adresse.adressdaten.ABSENDER)"
+                    placeholder="{{'KUNDENNUMMER' | translate}}" (onSet)="set_adresse('ABSENDER', adresse.adressdaten)"
+                    (onFilter)="
+                      getInputFilterNummer(
+                        'ABSENDER',
+                        adresse.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="adresse.adressdaten.ABSENDER_NUMMER"
+                    [data]="adresse.adressdaten.ABSENDER_NUMMER_LIST" class="vsb-box-input-gray"
+                    [options]="selectSettings"></mbsc-select>
+
+                  <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDABSN1"
+                    placeholder="{{ 'NAME1' | translate }}">
+                  </mbsc-input>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDABSN2"
+                    placeholder="{{ 'NAME2' | translate }}">
+                  </mbsc-input>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDABSN3"
+                      placeholder="{{ 'NAME3' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDABSST"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDABSN3"
+                      placeholder="{{ 'ADRESSE' | translate }} 1">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDABSST"
+                      placeholder="{{ 'ADRESSE' | translate }} 2">
+                    </mbsc-input>
+                  </ng-container>
+
+
+
+                  <mbsc-select filterPlaceholderText="{{'SUCHEN2' | translate}}" [touchUi]="false" display="bubble"
+                    (onFilter)="
+                      getInputFilterOrte(
+                        'ABSENDER_ORT_LIST',
+                        adresse.adressdaten,
+                        adresse.adressdaten.ABSENDER_ORT,
+                        $event
+                      )
+                    " [data]="adresse.adressdaten.ABSENDER_ORT_LIST" display="bubble"
+                    [(ngModel)]="adresse.adressdaten.ABSENDER_ORT" headerText="{{ 'ORTE' | translate }}" [filter]="true"
+                    placeholder="{{ 'ORT' | translate }}"></mbsc-select>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-top: 0">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-right: 4px">
+                      <mbsc-input [maxlength]="15" [(ngModel)]="adresse.adressdaten.FZDABSBK"
+                        placeholder="{{'ANSCHRIFT_KUERZEL' | translate}}"></mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-left: 4px">
+                      <mbsc-input [maxlength]="20" [(ngModel)]="adresse.adressdaten.FZDABSBO"
+                        placeholder="{{'ORT_KUERZEL' | translate}}"></mbsc-input>
+                    </div>
+                  </div>
+                </mbsc-form-group>
+              </div>
+
+              <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+                <mbsc-form-group inset style="margin-bottom: 5px">
+                  <mbsc-form-group-title>{{ "EMPFAENGERADRESSE" | translate }}</mbsc-form-group-title>
+                  <mbsc-segmented-group (change)="
+                      onAdressartChange(
+                        'EMPFAENGER',
+                        adresse.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="adresse.adressdaten.EMPFAENGER">
+                    <mbsc-segmented value="FZDEMPKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDEMPAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDEMPHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+<!--                     <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                  </mbsc-segmented-group>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                  <mbsc-select *ngIf="adresse.adressdaten.EMPFAENGER" [touchUi]="false"
+                    [headerText]="getHeaderText(adresse.adressdaten.EMPFAENGER)"
+                    placeholder="{{ 'KUNDENNUMMER' | translate }}"
+                    (onSet)="set_adresse('EMPFAENGER', adresse.adressdaten)" (onFilter)="
+                      getInputFilterNummer(
+                        'EMPFAENGER',
+                        adresse.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="adresse.adressdaten.EMPFAENGER_NUMMER"
+                    [data]="adresse.adressdaten.EMPFAENGER_NUMMER_LIST" class="vsb-box-input-gray"
+                    [options]="selectSettings"></mbsc-select>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDEMPN1"
+                    placeholder="{{ 'NAME1' | translate }}"></mbsc-input>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDEMPN2"
+                    placeholder="{{ 'NAME2' | translate }}"></mbsc-input>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDEMPN3"
+                      placeholder="{{ 'NAME3' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDEMPST"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDEMPN3"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDEMPST"
+                      placeholder="{{ 'ADRESSE' | translate }} 2">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <mbsc-select filterPlaceholderText="{{ 'SUCHEN2' | translate }}" [touchUi]="false" display="bubble"
+                    (onFilter)="
+                      getInputFilterOrte(
+                        'EMPFAENGER_ORT_LIST',
+                        adresse.adressdaten,
+                        adresse.adressdaten.EMPFAENGER_ORT,
+                        $event
+                      )
+                    " [data]="adresse.adressdaten.EMPFAENGER_ORT_LIST" [(ngModel)]="adresse.adressdaten.EMPFAENGER_ORT"
+                    filterPlaceholderText="{{ 'SUCHEN2' | translate }}" headerText="{{ 'ORTE' | translate }}"
+                    [filter]="true" placeholder="{{ 'ORT' | translate }}"></mbsc-select>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-top: 0">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-right: 4px">
+                      <mbsc-input [maxlength]="15" [(ngModel)]="adresse.adressdaten.FZDEMPBK"
+                        placeholder="{{ 'ANSCHRIFT_KUERZEL' | translate }}"></mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-left: 4px">
+                      <mbsc-input [maxlength]="20" [(ngModel)]="adresse.adressdaten.FZDEMPBO"
+                        placeholder="{{'ORT_KUERZEL' | translate}}">
+                      </mbsc-input>
+                    </div>
+                  </div>
+                </mbsc-form-group>
+              </div>
+
+              <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+                <mbsc-form-group inset style="margin-bottom: 5px">
+                  <mbsc-form-group-title>{{ "LIEFERADRESSE" | translate }}</mbsc-form-group-title>
+                  <mbsc-segmented-group (change)="
+                      onAdressartChange(
+                        'LIEFERUNG',
+                        adresse.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="adresse.adressdaten.LIEFERUNG">
+                    <mbsc-segmented value="FZDLIEKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDLIEAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDLIEHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+               <!--      <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                  </mbsc-segmented-group>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                  <mbsc-select [touchUi]="false" *ngIf="adresse.adressdaten.LIEFERUNG"
+                    [headerText]="getHeaderText(adresse.adressdaten.LIEFERUNG)" placeholder="Kundennummer"
+                    (onSet)="set_adresse('LIEFERUNG', adresse.adressdaten)" (onFilter)="
+                      getInputFilterNummer(
+                        'LIEFERUNG',
+                        adresse.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="adresse.adressdaten.LIEFERUNG_NUMMER"
+                    [data]="adresse.adressdaten.LIEFERUNG_NUMMER_LIST" class="vsb-box-input-gray"
+                    [options]="selectSettings"></mbsc-select>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDLIEN1"
+                    placeholder="{{ 'NAME1' | translate }}">
+                  </mbsc-input>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDLIEN2"
+                    placeholder="{{ 'NAME2' | translate }}">
+                  </mbsc-input>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDLIEN3"
+                      placeholder="{{ 'NAME3' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDLIEST"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDLIEN3"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="adresse.adressdaten.FZDLIEST"
+                      placeholder="{{ 'ADRESSE' | translate }} 2">
+                    </mbsc-input>
+                  </ng-container>
+
+
+                  <mbsc-select [touchUi]="false" filterPlaceholderText="{{'SUCHEN2' | translate}}" display="bubble"
+                    (onFilter)="
+                      getInputFilterOrte(
+                        'LIEFERUNG_ORT_LIST',
+                        adresse.adressdaten,
+                        adresse.adressdaten.LIEFERUNG_ORT,
+                        $event
+                      )
+                    " [data]="adresse.adressdaten.LIEFERUNG_ORT_LIST" [(ngModel)]="adresse.adressdaten.LIEFERUNG_ORT"
+                    headerText="{{'ORTE' | translate}}" [filter]="true" placeholder="{{'ORT' | translate}}">
+                  </mbsc-select>
+                </mbsc-form-group>
+              </div>
+            </div>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="checkAdresseUnvollstaendig(adresse.adressdaten)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air" (click)="saveAdresse(adresse)">
+            {{ "ADRESSE_SPEICHERN" | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <mbsc-popup cssClass="popup-adressaenderung-services" [options]="settingsPopup"
+      (onSet)="set_popup_adressaenderung(adresse)" (onInit)="init_popup_adressaenderung(adresse, $event)">
+      <mbsc-form>
+        <mbsc-form-group inset style="max-width: 600px; min-width: 600px !important; display: inline">
+          <h3 class="md-form-styling-hdr" style="margin-left: 15px">
+            {{ "OFFENE_DIENSTLEISTUNGEN" | translate }}
+          </h3>
+          <h5 class="md-form-styling-hdr" style="margin-left: 15px">
+            {{ "ZU_LOESCHENDE_DIENSTLEISTUNGEN AUSWAEHLEN" | translate }}
+          </h5>
+
+          <mbsc-select [data]="adresse.popup_dienstleistungen" [select]="'multiple'"
+            [(ngModel)]="adresse.popup_dienstleistungen_selected" display="inline" [touchUi]="false">
+          </mbsc-select>
+        </mbsc-form-group>
+      </mbsc-form>
+    </mbsc-popup>
+  </ng-container>
+  <ng-container *ngFor="let fzgadd of fzgadd_array">
+    <div [id]="fzgadd.winbox_id" class="fzgadd_style">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">{{ "FAHRZEUG_ANLEGEN" | translate }}</h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+
+         <mbsc-form [options]="multi">
+          <div class="mbsc-grid">
+            <div class="mbsc-col-md-12 mbsc-col-xl-12 mbsc-form-grid" style="margin-bottom: 0px">
+
+              <div class="mbsc-row">
+
+
+                <div class="mbsc-col-md-3 mbsc-col-3">                  <mbsc-input id="fgnrId" [maxlength]="17" class="vsb-box-input-primary" 
+                    type="text" (keyup)="toUpperCase(fzgadd.object.FZDFGNR)"
+                    [(ngModel)]="fzgadd.object.FZDFGNR.value"      placeholder="{{ 'FZDFGNR' | translate }}">{{ "FZDFGNR"
+                    | translate }}
+                  </mbsc-input>
+                </div>
+
+                <div class="mbsc-col-md-2 mbsc-col-2">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="{{ 'FZDFIRMA' | translate }}"
+                    [touchUi]="false" [(ngModel)]="globalService.REF01.firma" [disabled]="true"
+                    (onShow)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZDFIRMA, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZDFIRMA, 'onFilter')"
+                    [data]="fzgadd.object.FZDFIRMA.data_list">{{ "FZDFIRMA" | translate }}</mbsc-select>
+                </div>
+
+                <div class="mbsc-col-md-3 mbsc-col-3">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="{{ 'FZDHERST' | translate }}"
+                    [touchUi]="false" [(ngModel)]="fzgadd.object.FZDHERST.value"
+                    (onShow)="execute_f4_function_general($event, fzgadd.object, 'list_f4', fzgadd.object.FZDHERST, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event,fzgadd.object, 'list_f4', fzgadd.object.FZDHERST, 'onFilter')"
+                    (onSet)="fzgadd.adressdaten.FZDHERST = fzgadd.object.FZDHERST.value;fzgadd.object.FZGTYPBE.data_list = []; fzgadd.object.FZGTYPBE.value = ''"
+                    [data]="fzgadd.object.FZDHERST.data_list">{{ "FZDHERST" | translate }}</mbsc-select>
+                </div>
+
+                <div class="mbsc-col-md-4 mbsc-col-4">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="{{ 'FZGTYPBE' | translate }}"
+                    [touchUi]="false" [(ngModel)]="fzgadd.object.FZGTYPBE.value"
+                    (onShow)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZGTYPBE, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZGTYPBE, 'onFilter')"
+                    [data]="fzgadd.object.FZGTYPBE.data_list">{{ "FZGTYPBE" | translate }}</mbsc-select>
+                </div>
+              </div>
+
+
+              <div class="mbsc-row">
+
+
+                <div class="mbsc-col-md-3 mbsc-col-3">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="{{ 'FZRREKDN' | translate }}"
+                    [touchUi]="false" [(ngModel)]="fzgadd.object.FZRREKDN.value"
+                    (onShow)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZRREKDN, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZRREKDN, 'onFilter')"
+                    [data]="fzgadd.object.FZRREKDN.data_list">{{ 'FZRREKDN' | translate }}</mbsc-select>
+                </div>
+
+                <div class="mbsc-col-md-3 mbsc-col-3">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="Rechnungsart" [touchUi]="false"
+                    [(ngModel)]="fzgadd.object.FZRRECKZ.value"
+                    (onShow)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZRRECKZ, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZRRECKZ, 'onFilter')"
+                    [data]="fzgadd.object.FZRRECKZ.data_list">{{ "FZRRECKZ" | translate }}</mbsc-select>
+                </div>
+
+
+                
+                <div class="mbsc-col-md-3 mbsc-col-3">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="Rechnungsart" [touchUi]="false"
+                    [(ngModel)]="fzgadd.object.FZDRELAT.value"
+                    (onShow)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZDRELAT, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZDRELAT, 'onFilter')"
+                    [data]="fzgadd.object.FZDRELAT.data_list">{{ "FZDRELAT" | translate }}</mbsc-select>
+                </div>
+
+
+                
+                <div class="mbsc-col-md-3 mbsc-col-3">
+                  <mbsc-select [options]="optionsSelectFilter" headerText="Rechnungsart" [touchUi]="false"
+                    [(ngModel)]="fzgadd.object.FZDGEBIE.value"
+                    (onShow)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZDGEBIE, 'onShow')"
+                    (onFilter)="execute_f4_function_general($event, getObjectAsFelderArray(fzgadd.object), 'list_f4', fzgadd.object.FZDGEBIE, 'onFilter')"
+                    [data]="fzgadd.object.FZDGEBIE.data_list">{{ "FZDGEBIE" | translate }}</mbsc-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mbsc-form>
+
+        <mbsc-form [options]="inset" class="adressen-content">
+          <div class="mbsc-grid">
+            <div class="mbsc-row mbsc-justify-content-center">
+              <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+                <mbsc-form-group inset style="margin-bottom: 5px">
+                  <mbsc-form-group-title>{{ "ABSENDERADRESSE" | translate }}
+
+                    
+
+          <!--           TESTXX{{GLOBALSERVICE.REF01.SPRACHCODE}}XXTEST -->
+
+                  </mbsc-form-group-title>
+                  <mbsc-segmented-group (change)="
+                      onAdressartChange('ABSENDER', fzgadd.adressdaten, $event)
+                    " [(ngModel)]="fzgadd.adressdaten.ABSENDER">
+                    <mbsc-segmented value="FZDABSKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDABSAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDABSHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+            <!--         <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                  </mbsc-segmented-group>
+                </mbsc-form-group>
+
+                <mbsc-form-group collapsible #upgrades inset style="margin-bottom: 10px; margin-top: 0px">
+                  <mbsc-select *ngIf="fzgadd.adressdaten.ABSENDER" [touchUi]="false"
+                    [headerText]="getHeaderText(fzgadd.adressdaten.ABSENDER)"
+                    placeholder="Knd/Adr/Hän" (onSet)="set_adresse('ABSENDER', fzgadd.adressdaten)"
+
+                    (onShow)="
+                    getInputFilterNummer(
+                      'ABSENDER',
+                      fzgadd.adressdaten,
+                      $event
+                    )
+                  "
+
+                    (onFilter)="
+                      getInputFilterNummer(
+                        'ABSENDER',
+                        fzgadd.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="fzgadd.adressdaten.ABSENDER_NUMMER" [data]="fzgadd.adressdaten.ABSENDER_NUMMER_LIST"
+                    class="vsb-box-input-gray" [options]="selectSettings"></mbsc-select>
+
+                  <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDABSN1"
+                    placeholder="{{ 'NAME1' | translate }}">
+                  </mbsc-input>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDABSN2"
+                    placeholder="{{ 'NAME2' | translate }}">
+                  </mbsc-input>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDABSN3"
+                      placeholder="{{ 'NAME3' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDABSST"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDABSN3"
+                      placeholder="{{ 'ADRESSE' | translate }} 1">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDABSST"
+                      placeholder="{{ 'ADRESSE' | translate }} 2">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <mbsc-select filterPlaceholderText="{{'SUCHEN2' | translate}}" [touchUi]="false" display="bubble"
+
+
+                  (onShow)="
+                  getInputFilterOrte(
+                    'ABSENDER_ORT_LIST',
+                    fzgadd.adressdaten,
+                    fzgadd.adressdaten.ABSENDER_ORT,
+                    $event
+                  )
+                "
+
+                    (onFilter)="
+                      getInputFilterOrte(
+                        'ABSENDER_ORT_LIST',
+                        fzgadd.adressdaten,
+                        fzgadd.adressdaten.ABSENDER_ORT,
+                        $event
+                      )
+                    " [data]="fzgadd.adressdaten.ABSENDER_ORT_LIST" display="bubble"
+                    [(ngModel)]="fzgadd.adressdaten.ABSENDER_ORT" headerText="{{ 'ORTE' | translate }}" [filter]="true"
+                    placeholder="{{ 'ORT' | translate }}"></mbsc-select>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-top: 0">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-right: 4px">
+                      <mbsc-input [maxlength]="15" [(ngModel)]="fzgadd.adressdaten.FZDABSBK"
+                        placeholder="{{'ANSCHRIFT_KUERZEL' | translate}}"></mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-left: 4px">
+                      <mbsc-input [maxlength]="20" [(ngModel)]="fzgadd.adressdaten.FZDABSBO"
+                        placeholder="{{'ORT_KUERZEL' | translate}}"></mbsc-input>
+                    </div>
+                  </div>
+                </mbsc-form-group>
+              </div>
+
+              <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+                <mbsc-form-group inset style="margin-bottom: 5px">
+                  <mbsc-form-group-title>{{ "EMPFAENGERADRESSE" | translate }}</mbsc-form-group-title>
+                  <mbsc-segmented-group (change)="
+                      onAdressartChange(
+                        'EMPFAENGER',
+                        fzgadd.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="fzgadd.adressdaten.EMPFAENGER">
+                    <mbsc-segmented value="FZDEMPKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDEMPAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDEMPHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+   <!--                  <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                  </mbsc-segmented-group>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                  <mbsc-select *ngIf="fzgadd.adressdaten.EMPFAENGER" [touchUi]="false"
+                    [headerText]="getHeaderText(fzgadd.adressdaten.EMPFAENGER)"
+                    placeholder="Knd/Adr/Hän"
+
+                    (onShow)="
+                    getInputFilterNummer(
+                      'EMPFAENGER',
+                      fzgadd.adressdaten,
+                      $event
+                    )
+                    "
+
+                    (onSet)="set_adresse('EMPFAENGER', fzgadd.adressdaten)" (onFilter)="
+                      getInputFilterNummer(
+                        'EMPFAENGER',
+                        fzgadd.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="fzgadd.adressdaten.EMPFAENGER_NUMMER"
+                    [data]="fzgadd.adressdaten.EMPFAENGER_NUMMER_LIST" class="vsb-box-input-gray"
+                    [options]="selectSettings"></mbsc-select>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDEMPN1"
+                    placeholder="{{ 'NAME1' | translate }}"></mbsc-input>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDEMPN2"
+                    placeholder="{{ 'NAME2' | translate }}"></mbsc-input>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDEMPN3"
+                      placeholder="{{ 'NAME3' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDEMPST"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDEMPN3"
+                      placeholder="{{ 'ADRESSE' | translate }} 1">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDEMPST"
+                      placeholder="{{ 'ADRESSE' | translate }} 2">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <mbsc-select filterPlaceholderText="{{ 'SUCHEN2' | translate }}" [touchUi]="false" display="bubble"
+
+
+                  (onShow)="
+                  getInputFilterOrte(
+                    'EMPFAENGER_ORT_LIST',
+                    fzgadd.adressdaten,
+                    fzgadd.adressdaten.EMPFAENGER_ORT,
+                    $event
+                  )
+                "
+
+                    (onFilter)="
+                      getInputFilterOrte(
+                        'EMPFAENGER_ORT_LIST',
+                        fzgadd.adressdaten,
+                        fzgadd.adressdaten.EMPFAENGER_ORT,
+                        $event
+                      )
+                    " [data]="fzgadd.adressdaten.EMPFAENGER_ORT_LIST" [(ngModel)]="fzgadd.adressdaten.EMPFAENGER_ORT"
+                    filterPlaceholderText="{{ 'SUCHEN2' | translate }}" headerText="{{ 'ORTE' | translate }}"
+                    [filter]="true" placeholder="{{ 'ORT' | translate }}"></mbsc-select>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-top: 0">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-right: 4px">
+                      <mbsc-input [maxlength]="15" [(ngModel)]="fzgadd.adressdaten.FZDEMPBK"
+                        placeholder="{{ 'ANSCHRIFT_KUERZEL' | translate }}"></mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12" style="padding-left: 4px">
+                      <mbsc-input [maxlength]="20" [(ngModel)]="fzgadd.adressdaten.FZDEMPBO"
+                        placeholder="{{ 'ORT_KUERZEL' | translate }}">
+                      </mbsc-input>
+                    </div>
+                  </div>
+                </mbsc-form-group>
+              </div>
+
+              <div class="mbsc-col-md-4 mbsc-col-12" style="padding: 0">
+                <mbsc-form-group inset style="margin-bottom: 5px">
+                  <mbsc-form-group-title>{{ "LIEFERADRESSE" | translate }}</mbsc-form-group-title>
+                  <mbsc-segmented-group (change)="
+                      onAdressartChange(
+                        'LIEFERUNG',
+                        fzgadd.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="fzgadd.adressdaten.LIEFERUNG">
+                    <mbsc-segmented value="FZDLIEKD">{{ "KUNDE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDLIEAD">{{ "ADRESSE" | translate }}</mbsc-segmented>
+                    <mbsc-segmented value="FZDLIEHA">{{ "HAENDLER" | translate }}</mbsc-segmented>
+          <!--           <mbsc-segmented value="">{{ "OHNE" | translate }}</mbsc-segmented> -->
+                  </mbsc-segmented-group>
+                </mbsc-form-group>
+
+                <mbsc-form-group inset style="margin-bottom: 10px; margin-top: 0px">
+                  <mbsc-select [touchUi]="false" *ngIf="fzgadd.adressdaten.LIEFERUNG"
+                    [headerText]="getHeaderText(fzgadd.adressdaten.LIEFERUNG)" placeholder="Knd/Adr/Hän"
+
+
+                    (onShow)="
+                    getInputFilterNummer(
+                      'LIEFERUNG',
+                      fzgadd.adressdaten,
+                      $event
+                    )
+"
+                    (onSet)="set_adresse('LIEFERUNG', fzgadd.adressdaten)" (onFilter)="
+                      getInputFilterNummer(
+                        'LIEFERUNG',
+                        fzgadd.adressdaten,
+                        $event
+                      )
+                    " [(ngModel)]="fzgadd.adressdaten.LIEFERUNG_NUMMER"
+                    [data]="fzgadd.adressdaten.LIEFERUNG_NUMMER_LIST" class="vsb-box-input-gray"
+                    [options]="selectSettings"></mbsc-select>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDLIEN1"
+                    placeholder="{{ 'NAME1' | translate }}">
+                  </mbsc-input>
+                  <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDLIEN2"
+                    placeholder="{{ 'NAME2' | translate }}">
+                  </mbsc-input>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE != 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDLIEN3"
+                      placeholder="{{ 'NAME3' | translate }}">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDLIEST"
+                      placeholder="{{ 'STRASSE' | translate }}">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <ng-container *ngIf="globalService.REF01.KUNDE == 'BTR_LOGISTIK'">
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDLIEN3"
+                      placeholder="{{ 'ADRESSE' | translate }} 1">
+                    </mbsc-input>
+                    <mbsc-input [maxlength]="35" [(ngModel)]="fzgadd.adressdaten.FZDLIEST"
+                      placeholder="{{ 'ADRESSE' | translate }} 2">
+                    </mbsc-input>
+                  </ng-container>
+
+                  <mbsc-select [touchUi]="false" filterPlaceholderText="{{'SUCHEN2' | translate}}" display="bubble"
+
+
+
+                  (onShow)="
+                  getInputFilterOrte(
+                    'LIEFERUNG_ORT_LIST',
+                    fzgadd.adressdaten,
+                    fzgadd.adressdaten.LIEFERUNG_ORT,
+                    $event
+                  )
+                "
+
+                    (onFilter)="
+                      getInputFilterOrte(
+                        'LIEFERUNG_ORT_LIST',
+                        fzgadd.adressdaten,
+                        fzgadd.adressdaten.LIEFERUNG_ORT,
+                        $event
+                      )
+                    " [data]="fzgadd.adressdaten.LIEFERUNG_ORT_LIST" [(ngModel)]="fzgadd.adressdaten.LIEFERUNG_ORT"
+                    headerText="{{ 'ORTE' | translate }}" [filter]="true" placeholder="{{ 'ORT' | translate }}">
+                  </mbsc-select>
+                </mbsc-form-group>
+              </div>
+            </div>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <!--  [disabled]="checkAdresseUnvollstaendig(fzgadd.adressdaten)" -->
+          <button [disabled]="checkAdresseUnvollstaendig(fzgadd.adressdaten) || checkNewFahrzeugPflichtfelder(fzgadd)"
+            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air" (click)="saveNewFahrzeug(fzgadd)">
+            {{ "FAHRZEUG_ANLEGEN" | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+
+
+
+
+
+
+  <ng-container *ngFor="let dialog of details_array">
+
+
+    <div [id]="dialog.winbox_id" class="dialog-fahrzeugdaten">
+
+
+
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          {{ 'DETAILS' | translate }} <span style="text-transform: lowercase;">{{dialog.aktion | translate
+            }}</span>
+<!--           <button style="float: right; margin-top: 8px" class="btn btn-sm btn-primary btn-rounded mr-3"
+            (click)="getAdressdatenCurrentFahrzeug(dialog)">
+            {{ 'ADRESSDATEN' | translate }}
+          </button> -->
+        </h3>
+
+        <div *ngIf="dialog.tabs.length > 1" class="ibox" style="background: #efeff4 !important">
+          <div class="ibox-head flex-row-reverse">
+            <div class="ibox-title">info</div>
+            <ul class="nav nav-pills nav-pills-rounded nav-pills-air">
+              <li *ngFor="let tab of dialog.tabs; let i = index" class="nav-item">
+                <a (click)="tab.isClicked = dialog.aktion=='AENDERN' || dialog.aktion=='KOPIEREN'" class="nav-link"
+                  [class.content-deaktivieren]="dialog.aktion!='AENDERN' && dialog.aktion !='KOPIEREN'"
+                  [class.active]="i == 0" href="#{{tab.id}}" data-toggle="tab">{{tab.name}}</a>
+
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content">
+        <div *ngFor="let tab of dialog.tabs; let i = index" [class.active]="i == 0"
+          [class.top-mit-tabs]="dialog.tabs.length > 1" [class.top-ohne-tabs]="dialog.tabs.length <= 1" [id]="tab.id"
+          class="vsb-dialog-content tab-pane fade show">
+          <mbsc-form [options]="inset" class="adressen-content">
+            <form validate #templateForm="ngForm">
+
+              <div class="ibox" style="background: none !important">
+
+
+                <div class="ibox-body" style="padding: 3px">
+
+
+                  <div>
+
+                    <div *ngIf="tab.type == 'dialog'" class="dialog-view mbsc-grid">
+
+                      <div class="mbsc-row mbsc-justify-content-center">
+                        <div *ngFor="
+              let spalte of [].constructor(tab.anzahl_spalten);
+              let i = index
+            " style="padding: 0" [ngClass]="getSpalteClass(tab.anzahl_spalten)">
+                          <mbsc-form-group inset style="margin: 0px">
+                            <div class="mbsc-grid">
+                              <div *ngFor="let gruppe of getSpalte(tab, i + 1)"
+                                class="mbsc-row mbsc-justify-content-center" style="margin: 0px !important">
+                                <mbsc-form-group *ngIf="gruppe.gruppen_visible" inset style="
+                      min-width: 100% !important;
+                      margin-top: 3px !important;
+                      margin-bottom: 15px !important;
+                    ">
+                                  <mbsc-form-group-title style="font-size: 13px !important">
+                                    &nbsp;
+                                    <ng-container *ngIf="gruppe.gruppen_bezeichnung_sichtbar">
+                                      {{ gruppe.gruppen_name | translate }}
+                                    </ng-container>
+                                  </mbsc-form-group-title>
+                                  <ng-container *ngFor="
+                        let feld of gruppe.felder;
+                        let i = index
+                      ">
+
+                                    <mbsc-input [required]="feld.required" class="dialog-input-feld"
+                                      #feldInput="ngModel" [error]="
+                          feldInput.invalid && tab.form_submitted
+                        " [errorMessage]="
+                          getErrorMessage(feld.felder, templateForm)
+                        " *ngIf="
+                          feld.visible &&
+                          feld.typ == 'S' &&
+                          !feld.data_list_exist?.startsWith('F4')
+                        " (ngModelChange)="feld_init(feld)" [(ngModel)]="feld.value" [disabled]="feld.disabled"
+                                      [class.disable_label]="feld.disabled" [name]="feld.felder"
+                                      (input)="checkInputField($event, feld)" [maxlength]="feld.length"
+                                      placeholder="{{ feld.felder | translate }}" style="min-width: 100% !important">
+                                      <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                          style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>{{
+                                        feld.felder | translate }}</label>
+                                    </mbsc-input>
+                                    <mbsc-input type="number" [required]="feld.required" class="dialog-input-feld"
+                                      #feldInput="ngModel" [error]="feldInput.invalid && tab.form_submitted"
+                                      [errorMessage]="
+                          getErrorMessage(feld.felder, templateForm)
+                        " *ngIf="
+                          feld.visible &&
+                          (feld.typ == 'I' || feld.typ == 'O') &&
+                          !feld.data_list_exist?.startsWith('F4')
+                        " (ngModelChange)="feld_init(feld)" [maxlength]="feld.length" [(ngModel)]="feld.value"
+                                      [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                      [name]="feld.felder" placeholder="{{ feld.felder | translate }}"
+                                      style="min-width: 500px"> <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                          style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>
+                                        {{ feld.felder | translate }} </label>
+                                    </mbsc-input>
+
+                                    <mbsc-select #selectElement #feldSelect="ngModel" class="dialog-select-feld"
+                                      filterPlaceholderText="{{'SUCHEN2' | translate}}" [required]="feld.required"
+                                      [name]="feld.felder" [error]="
+                          feldSelect.invalid && tab.form_submitted
+                        " [errorMessage]="
+                          getErrorMessage(feld.felder, templateForm)
+                        " *ngIf="
+                          feld.visible &&
+                          feld.data_list_exist?.startsWith('F4')
+                        " [filter]="true" [data]="feld.data_list" [(ngModel)]="feld.value" display="bubble"
+                                      [maxWidth]="580" [height]="24" [disabled]="feld.disabled"
+                                      [class.disable_label]="feld.disabled" [buttons]="['clear']" (onClear)="
+                          onClearSelect(selectElement, feld, tab)
+                        " [touchUi]="false" (onClose)="
+                        this.execute_f4_function_init(
+                          $event.filterText,
+                          feld.felder,
+                          'list_f4',
+                          feld,
+                          tab
+                        )" (change)="
+                          this.execute_f4_onChange(feld, tab)
+                        " (onSet)="checkFelderPlausi(feld, tab)" (onMarkupReady)="
+                          selectMarkupReady(
+                            selectElement,
+                            $event,
+                            feld,
+                            dialog,
+                            tab
+                          )
+                        " (onShow)="
+                          execute_f4_function(
+                            $event,
+                            feld.felder,
+                            'list_f4',
+                            feld,
+                            tab
+                          )
+                        " (onFilter)="
+                          execute_f4_function(
+                            $event,
+                            feld.felder,
+                            'list_f4',
+                            feld,
+                            tab
+                          )
+                        " filterEmptyText="Keine Daten" placeholder="{{
+                          'BITTE_WÄHLEN_SIE...' | translate
+                        }}" style="min-width: 100% !important">
+                                      <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                          style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>{{
+                                        feld.felder | translate }}</label>
+
+                                    </mbsc-select>
+
+                                    <mbsc-switch *ngIf="feld.visible && feld.typ == 'B'" label="Primary" color="primary"
+                                      [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                      [(ngModel)]="feld.value" [name]="feld.felder" (onInit)="feld_init(feld)"
+                                      style="min-width: 100% !important"> <label> <i *ngIf="feld.disabled"
+                                          class="fa fa-lock" style="margin-right: 8px; color: #616161 !important"
+                                          aria-hidden="true"></i>{{ feld.felder | translate }}</label>
+                                    </mbsc-switch>
+
+
+                                    <mbsc-calendar [buttons]="['set', 'clear', 'cancel', 'now']"
+                                      (onClear)="clearDateTime(feld, tab)" [controls]="['calendar', 'time']"
+                                      class="dialog-input-feld" *ngIf="
+                        (feld.typ == 'D' || feld.typ == 'P'  ) &&
+                        feld.visible &&
+                        feld.data_list_exist === ''
+                      " [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                      style="min-width: 100% !important" [(ngModel)]="feld.neuValueTS"
+                                      [name]="feld.felder" display="bubble" (onInit)="toDateTime(feld, tab)"
+                                      (onSet)="setDateTime(feld, tab)" placeholder="{{ feld.felder | translate }}">
+                                      <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                          style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>{{
+                                        feld.felder | translate }}</label>
+                                    </mbsc-calendar>
+
+                                    <mbsc-calendar [buttons]="['set', 'clear', 'cancel', 'now']"
+                                      [controls]="['calendar']" class="dialog-input-feld" *ngIf="
+                        feld.data_list_exist == 'D' &&
+                        feld.visible
+                      " [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                      style="min-width: 100% !important" [(ngModel)]="feld.neuValueTS"
+                                      [name]="feld.felder" display="bubble" (onInit)="toDateTime(feld, tab)"
+                                      (onSet)="setDateTime(feld, tab)" (onClear)="clearDateTime(feld, tab)"
+                                      placeholder="{{ feld.felder | translate }}" theme="ios">
+                                      <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                          style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>{{
+                                        feld.felder | translate }}</label>
+                                    </mbsc-calendar>
+
+
+                                  </ng-container>
+                                </mbsc-form-group>
+                              </div>
+                            </div>
+                          </mbsc-form-group>
+                        </div>
+                      </div>
+                    </div>
+
+
+
+                    <div *ngIf="tab.type == 'tabelle' && dialog.hatZweiOderMehrTabs && tab.isClicked"
+                      class="table-view">
+
+                      <ag-grid-angular #tabGrid (gridReady)="onGridReady_tabGrid(dialog, tab, tabGrid)"
+                        id="tabelle_{{tab.tabelle_id}}" class="ag-theme-balham auswertung-aggrid-kundenansicht"
+                        [excelStyles]="excelStyles" [suppressScrollOnNewData]="true" [animateRows]="true"
+                        [localeText]="tabGrid_localeText" [enableCellTextSelection]="true"
+                        [defaultColDef]="haupttabelle_defaultColDef" [rowGroupPanelShow]="rowGroupPanelShow"
+                        [paginationAutoPageSize]="true" [columnTypes]="haupttabelle_columnTypes"
+                        [getRowId]="tab.getRowId" [getContextMenuItems]="tab.contextMenuItems"
+                        [rowClassRules]="haupttabelle_rowClassRules" [rowData]="tab.rowData"
+                        [columnDefs]="tab.columnDefs" [rowSelection]="tab.rowSelection"
+                        (selectionChanged)="haupttabelle_onSelectionChanged(tabGrid)"></ag-grid-angular>
+                    </div>
+
+
+
+                  </div>
+
+
+                </div>
+              </div>
+
+              <div class="vsb-dialog-footer">
+                <div class="vsb-dialog-footer-wrapper">
+
+                  <button type="submit" *ngIf="tab.aktion != 'ANZEIGEN'"
+                    (click)="aktionAufServer(dialog, tab, templateForm, tab.tabGrid)" class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air {{
+      getWinboxColor(
+        tab.geloeschte,
+        dialog.hatZweiOderMehrTabs
+      )
+    }}">
+                    {{ tab.aktion | translate }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </mbsc-form>
+        </div>
+
+
+
+      </div>
+
+
+
+
+    </div>
+
+  </ng-container>
+
+
+
+
+</div>
+
+<div class="modal" id="picture_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered picture-modal-style">
+    <form class="modal-content">
+      <div class="modal-header p-4">
+        <h5 *ngIf="schadenfoto_modal.init != null" class="modal-title">{{ 'SCHADENSFOTOS' | translate }}</h5>
+        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="form-group mb-4">
+          <div class="ibox-body div-margin-auto">
+            <div *ngIf="schadenfoto_modal.init != null">
+              <div *ngFor="let url of schadenfoto_modal.pictureUrl; let i = index" class="image-container"
+                style="margin-bottom: 20px;">
+                <!-- Hier wird die Überschrift angezeigt -->
+                <h5>{{ schadenfoto_modal.ueberSchriftArray[i] || 'Foto ' + (i + 1) }}</h5>
+                <!-- Hier wird das Bild angezeigt -->
+                <img [src]="url" class="img-thumbnail" style="max-width: 100%;" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

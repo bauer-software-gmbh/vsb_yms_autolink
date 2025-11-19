@@ -1,0 +1,185 @@
+<div class="page-content fade-in-up">
+    <div class="flexbox-b mb-3">
+        <span class="mr-4 static-badge badge-primary"><i class="fa fa-file"></i></span>
+        <div>
+            <h5 class="font-strong">{{ 'BEAUFTRAGUNGEN' | translate }}</h5>
+            <div class="text-light">{{ 'HIER_KÖNNEN_DIE_AUFTRÄGE_VERWALTEN_DIE_MANUELL_BESTÄTIGT_WERDEN_MÜSSEN' | translate }}</div>
+        </div>
+    </div>
+
+  <div class="row">
+    <div class="col-lg-12 mb-3">
+        <div class="flexbox mb-2">
+            <div class="flexbox">
+                <button [disabled]="refresh_button_disable"  class="btn btn-secondary btn-fix" (click)="refreshHaupttabelle()">
+                  <span class="btn-icon"><i class="la la-refresh"></i>{{ 'AKTUALISIEREN' | translate }}</span>
+                </button>
+
+                <button (click)="toggleFloatingFilter()" class="btn btn-secondary btn-icon-only btn-air margin-left-10" [class.btn-primary]="this.haupttabelle_defaultColDef.floatingFilter == true" ><i class="la la-filter"></i></button>
+
+
+            <div class="input-group-icon input-group-icon-left mr-3 margin-left-10">
+                <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>
+                <input class="form-control form-control-rounded form-control-solid filter-aggrid-search-style" id="key-search" id="filter-text-box" type="text" placeholder="{{ 'SUCHEN' | translate }}..." (input)="onFilterTextBoxChanged()">
+            </div>
+          </div>
+
+          <h5 *ngIf="getAnzahlFiltered() != null" class="font-strong margin-right-5">{{getAnzahlFiltered()}} {{'VON' | translate}} {{haupttabelle_anzahl_auftraege}} {{ 'BEAUFTRAGUNGEN' | translate }}</h5>
+          <h5 *ngIf="getAnzahlFiltered() == null" class="font-strong margin-right-5">{{haupttabelle_anzahl_auftraege}} {{ 'BEAUFTRAGUNGEN' | translate }}</h5>
+
+        </div>
+
+        <ag-grid-angular
+          #haupttabelleGrid
+         
+          id="beauftragungen_haupt_tabelle"
+          class="aggrid-haupttabelle-dynamic-height ag-theme-balham cis-aggrid-style"
+            
+           
+          [localeText]="globalService.tabelle_localeText"
+          [enableCellChangeFlash]="true"
+          [enableCellTextSelection]="true"
+          [suppressDragLeaveHidesColumns]="true"
+          [suppressMakeColumnVisibleAfterUnGroup]="true"
+          [columnTypes]="haupttabelle_columnTypes"
+   
+          [defaultColDef]="haupttabelle_defaultColDef"
+          [getContextMenuItems]="haupttabelle_contextMenuItems"
+          [suppressCellSelection]="true"
+          [paginationAutoPageSize]="true"
+         
+          [getRowNodeId]="getRowNodeId"
+          [rowData]="haupttabelle_rowData"
+          [rowClassRules]="haupttabelle_rowClassRules"
+          [columnDefs]="haupttabelle_columnDefs"
+          [rowSelection]="haupttabelle_rowSelection"
+          [isRowSelectable]="isRowSelectable"
+          (selectionChanged)="haupttabelle_onSelectionChanged()"
+          >
+        </ag-grid-angular>
+      </div>
+
+    <div class="col-lg-5 pl-4">
+      <div class="ibox ibox-dynamic-column-height">
+        <div class="ibox-head">
+          <div class="ibox-title">
+            <ng-container>
+              {{ 'BEAUFTRAGUNGEN_VERWALTEN' | translate }}
+            </ng-container>
+          </div>
+        </div>
+        <div class="ibox-body padding-10">
+          <li class="media py-3 padding-left-right-10" >
+            <div class="media-body">
+
+
+                    <span class="mr-2 text-muted">{{ 'AUSGEWÄHLT' | translate }}</span>
+                    <span class="h3 mb-0 text-primary font-strong">{{this.selectedBeauftragungen.length}}</span>
+            </div>
+          </li>
+          <ng-container>
+            <div class="media-body mt-2 padding-left-right-10">
+              <div class="media py-3 text-right">
+                <button class="btn btn-success mr-3 beauftragungen-buttons" type="button" [class.content-deaktivieren]="selectedBeauftragungen.length == 0 || hauptTab_berechtigung?.charAt(0) == 0" (click)='genehmigen($event)'>{{ 'GENEHMIGEN' | translate }}</button>
+                <button class="btn btn-danger mr-3 beauftragungen-buttons" type="button" [class.content-deaktivieren]="selectedBeauftragungen.length == 0 || hauptTab_berechtigung?.charAt(1) == 0" (click)='ablehnen($event)'>{{ 'ABLEHNEN' | translate }}</button>
+       </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 pl-1">
+      <div class="ibox ibox-dynamic-column-height">
+        <div class="ibox-head">
+          <div class="ibox-title">{{ 'AKTIVITÄTEN' | translate }}</div>
+        </div>
+        <div class="ibox-body pt-0">
+          <ul class="media-list media-list-divider  mr-2 scroller">
+
+          <ng-container *ngFor="let status of status_list">
+            <li class="media py-3">
+              <div class="media-img">
+                  <ng-container *ngIf="status.BESSTATCD == 'CI01'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-pencil-alt"></i></span>
+                  </ng-container>
+                  <ng-container *ngIf="status.BESSTATCD == 'CI02'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-package"></i></span>
+                    </ng-container>
+                    <ng-container *ngIf="status.BESSTATCD == 'CI03'">
+                          <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-map-alt"></i></span>
+                  </ng-container>
+                  <ng-container *ngIf="status.BESSTATCD == 'CI04'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-map-alt"></i></span>
+              </ng-container>
+              <ng-container *ngIf="status.BESSTATCD == 'CI05'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-timer"></i></span>
+              </ng-container>
+              <ng-container *ngIf="status.BESSTATCD == 'CI06'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+              </ng-container>
+
+              <ng-container *ngIf="status.BESSTATCD == '4060'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-comment"></i></span>
+              </ng-container>
+
+              <ng-container *ngIf="status.BESSTATCD == 'CI07'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+              </ng-container>
+              <ng-container *ngIf="status.BESSTATCD == 'CI08'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-user"></i></span>
+              </ng-container>
+              <ng-container *ngIf="status.BESSTATCD == 'CI10'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+          </ng-container>
+              <ng-container *ngIf="status.BESSTATCD == 'CI11'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+          </ng-container>
+          <ng-container *ngIf="status.BESSTATCD == 'CI12'">
+              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+      </ng-container>
+
+              </div>
+              <div class="media-body">
+                  <small class="float-right text-muted">{{status.BESAERDAT | date:'dd.MM.yy'}} {{status.BESERZEI.substring(0,5)}}</small>
+                  <div class="media-heading"><strong class="cis-font-weight-700">{{status.FAHRGESTELLNUMMER}}</strong><span class="cis-font-weight-350"></span></div>
+                  <div class="font-13 text-light">{{ status.BESSTATCD | translate }}<ng-container *ngIf="status.DIENSTLEISTUNG_BESCHREIBUNG != 'unbekannt' && DIENSTLEISTUNG_BESCHREIBUNG != undefined"> ({{status.DIENSTLEISTUNG_BESCHREIBUNG}})</ng-container></div>
+              </div>
+    
+            </li>
+          </ng-container>
+
+          </ul>
+        </div>
+      </div>
+  </div>
+  </div>
+</div>
+
+<div class="modal fade" id="error_list" aria-labelledby="error_list_dialog" tabindex="-1" role="dialog">
+  <div class="modal-dialog error-list-dialog-modal" role="document">
+    <div class="modal-content">
+        <div class="modal-header p-3">
+            <h5 class="modal-title">{{ 'FOLGENDE_FEHLER_SIND_AUFGETRETEN'| translate }}</h5>
+            <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+        <div class="modal-body p-2">
+            <div class="form-group mb-2">
+                <div class="mb-2">
+                </div>
+                <div class="form-horizontal">
+                    <div class="ibox-body">
+                      <label *ngFor="let error of error_list">{{error}}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer justify-content-start bg-primary-50">
+            <button class="btn btn-primary btn-rounded mr-3" (click)="closeErrorList()">{{ 'WEITER'| translate }}</button>
+        </div>
+      </div>
+  </div>
+</div>
+

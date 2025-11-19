@@ -1,0 +1,733 @@
+<div class="header-topbar">
+    <div class="wrapper d-flex">
+        <div class="page-brand">
+            <a class="link" routerLink="/platztool">
+                <!-- <span class="brand">Bauer
+                    <span class="brand-tip">YMS</span>
+                </span>
+-->
+                <span style="color: #f75a5f">Y</span>ard<span style="color: #f75a5f">M</span>anagement<span
+                    style="color: #f75a5f">S</span>ystem
+
+
+            </a>
+        </div>
+        <div class="d-flex justify-content-between align-items-center flex-1">
+            <!-- START TOP-LEFT TOOLBAR-->
+            <ul class="nav navbar-toolbar">
+                <li>
+                    <a class="nav-link sidebar-toggler js-sidebar-toggler">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </a>
+                </li>
+                <li class="margin-left-50">
+
+                    <ng-container
+                        *ngIf="globalService.REF01.login_benutzerid != globalService.REF01.berechtigung_benutzerid">
+                        <span class="cis-color-berechtigung-rot">{{'ACHTUNG_SIE_ARBEITEN_MIT_DEM_PROFIL' | translate }}
+                            <br> <b>{{globalService.REF01.berechtigung_benutzername}}</b></span>
+                    </ng-container>
+                </li>
+            </ul>
+            <!-- END TOP-LEFT TOOLBAR-->
+            <!-- START TOP-RIGHT TOOLBAR-->
+            <ul class="nav navbar-toolbar">
+
+                <li *ngIf="false" class="dropdown dropdown-inbox">
+                    <a class="nav-link dropdown-toggle toolbar-icon" data-toggle="dropdown"><i class="ti-email"></i>
+                        <span class="envelope-badge">5</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right dropdown-menu-media">
+                        <div class="dropdown-arrow"></div>
+                        <div class="dropdown-header text-center">
+                            <div>
+                                <span class="font-18"><strong>5</strong> Nachrichten</span>
+                            </div>
+                            <a class="text-muted font-13" routerLink="/filemanager">alle anzeigen</a>
+                        </div>
+                        <div class="p-3">
+                            <div class="media-list media-list-divider scroller" data-height="350px"
+                                data-color="#71808f">
+                                <a class="media p-3">
+                                    <div class="media-img">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i
+                                                class="ti-file"></i></span>
+                                    </div>
+                                    <div class="media-body">
+                                        <div class="media-heading">Platzhalter 1<small
+                                                class="text-muted float-right">29.01.2019</small></div>
+                                        <div class="font-13 text-muted">Subtext</div>
+                                        <div class="font-13 mt-1">
+                                            <span class="d-inline-flex align-items-center text-primary"><i
+                                                    class="ti-credit-card mr-2"></i>Rechnung</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a class="media p-3">
+                                    <div class="media-img">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i
+                                                class="ti-file"></i></span>
+                                    </div>
+                                    <div class="media-body">
+                                        <div class="media-heading">Platzhalter 2<small
+                                                class="text-muted float-right">28.01.2019</small></div>
+                                        <div class="font-13 text-muted">Subtext</div>
+                                        <div class="font-13 mt-1">
+                                            <span class="d-inline-flex align-items-center text-primary"><i
+                                                    class="ti-credit-card mr-2"></i>Rechnung</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a class="media p-3">
+                                    <div class="media-img">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i
+                                                class="ti-file"></i></span>
+                                    </div>
+                                    <div class="media-body">
+                                        <div class="media-heading">Platzhalter 3<small
+                                                class="text-muted float-right">28.01.2019</small></div>
+                                        <div class="font-13 text-muted">Subtext</div>
+                                        <div class="font-13 mt-1">
+                                            <span class="d-inline-flex align-items-center text-primary"><i
+                                                    class="ti-credit-card mr-2"></i>Rechnung</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a class="media p-3">
+                                    <div class="media-img">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i
+                                                class="ti-file"></i></span>
+                                    </div>
+                                    <div class="media-body">
+                                        <div class="media-heading">Platzhalter 4<small
+                                                class="text-muted float-right">25.01.2019</small></div>
+                                        <div class="font-13 text-muted">Subtext</div>
+                                        <div class="font-13 mt-1">
+                                            <span class="d-inline-flex align-items-center text-primary"><i
+                                                    class="ti-credit-card mr-2"></i>Rechnung</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                <a class="media p-3">
+                                    <div class="media-img">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i
+                                                class="ti-file"></i></span>
+                                    </div>
+                                    <div class="media-body">
+                                        <div class="media-heading">Platzhalter 5<small
+                                                class="text-muted float-right">20.01.2019</small></div>
+                                        <div class="font-13 text-muted">Subtext</div>
+                                        <div class="font-13 mt-1">
+                                            <span class="d-inline-flex align-items-center text-primary"><i
+                                                    class="ti-credit-card mr-2"></i>Rechnung</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="dropdown dropdown-user">
+                    <a class="nav-link dropdown-toggle link" data-toggle="dropdown">
+                        <span>{{globalService.REF01.login_benutzername}} </span>
+                        <img src="./assets/img/users/profile-image-header.png" alt="image" />
+                    </a>
+                    <div class="dropdown-menu dropdown-arrow dropdown-menu-right admin-dropdown-menu">
+                        <div class="dropdown-arrow"></div>
+                        <div class="dropdown-header">
+                            <div class="admin-avatar">
+                                <img src="./assets/img/users/profile-image.png" alt="image" />
+                            </div>
+                            <div>
+                                <div>
+                                    <h5 class="font-strong text-white mb-0">{{globalService.REF01.login_benutzername}}
+                                    </h5>
+                                    <span class="admin-badge"><span
+                                            class="cis-font-white">{{globalService.REF01.berechtigungslevel_bezeichnung}}</span></span>
+                                    <span id="berechtigung_user_4354353"
+                                        class="cis-font-white cis-display-none">{{globalService.REF01.berechtigungslevel}}</span>
+                                </div>
+                                <div class="margin-top-12">
+                                    <span class="admin-badge"> {{globalService.REF01.webkunde_bezeichnung}}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <ng-container
+                            *ngIf="globalService.REF01.berechtigungslevel == '1' || globalService.REF01.berechtigungslevel == '0'">
+                            <div class="admin-menu-features cis-admin-menu">
+                                <a class="admin-features-item" routerLink="/permission"><i class="fa fa-key"></i>
+                                    <span>{{ 'PROGRAMM_BERECHTIGUNG' | translate }} </span>
+                                </a>
+                                <a *ngIf="false" class="admin-features-item" routerLink="/usermanagement"><i
+                                        class="fa fa-users"></i>
+                                    <span>{{ 'BENUTZER_VERWALTEN' | translate }} </span>
+                                </a>
+                            </div>
+                        </ng-container>
+                        <div class="admin-menu-content">
+                            <a class="d-flex align-items-center float-right" (click)="logout()">{{ 'LOGOUT' | translate
+                                }}<i class="ti-shift-right ml-2 font-20"></i></a>
+                        </div>
+                    </div>
+
+                </li>
+                <li>
+                    <a class="nav-link quick-sidebar-toggler" (click)="getUserActivities()">
+                        <span class="ti-align-right"></span>
+                    </a>
+                </li>
+            </ul>
+            <!-- END TOP-RIGHT TOOLBAR-->
+            <!-- START SEARCH PANEL-->
+        </div>
+    </div>
+</div>
+
+
+<div class="top-navbar template">
+    <div class="wrapper" id="navbar-wrapper">
+        <ul class="nav-menu">
+
+            <ng-container *ngFor="let menu of MENU_ITEMS">
+
+                <li class="dropdown" routerLinkActive="active">
+                    <ng-container *ngIf="menu.children.length <= 1">
+                        <a class="dropdown-toggle cis-userselect-none" [hidden]="menu.hidden"
+                            (click)="checkBerechtigungen()" routerLink="{{menu.url}}"
+                            [ngClass]="{'btn disabled': menu.disable}" data-toggle="dropdown"> {{menu.name | translate
+                            }}
+                            <i *ngIf="menu.children.length > 1" class="fa fa-angle-down"></i>
+                        </a>
+
+                    </ng-container>
+                    <ng-container *ngIf="menu.children.length > 1">
+                        <a class="dropdown-toggle cis-userselect-none" [hidden]="menu.hidden"
+                            (click)="checkBerechtigungen()" [ngClass]="{'btn disabled': menu.disable}"
+                            data-toggle="dropdown"> {{menu.name | translate }}
+                            <i *ngIf="menu.children.length > 1" class="fa fa-angle-down"></i>
+                        </a>
+
+                    </ng-container>
+
+                    <ul class="dropdown-menu">
+                        <ng-container *ngFor="let child of menu.children">
+                            <li>
+                                <a *ngIf="!child.hidden" class="dropdown-item" [hidden]="child.hidden"
+                                    [ngClass]="{'btn disabled':  child.disable}" routerLink="{{child.url}}"
+                                    routerLinkActive="active">{{child.name | translate}}</a>
+                            </li>
+                        </ng-container>
+                    </ul>
+                </li>
+            </ng-container>
+
+            <li class="dropdown">
+                <a class="dropdown-toggle cis-userselect-none" (click)="checkBerechtigungen()" routerLink=""
+                    [ngClass]="" data-toggle="dropdown">
+                    CSV-Upload
+                    <i class="fa fa-angle-down"></i>
+                </a>
+
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" (click)="openFileDialog('KESS')">Kess</a>
+                        <input type="file" #fileInput accept=".csv" style="display: none"
+                            (change)="onFileSelected($event)" />
+                    </li>
+                    <li>
+                        <a class="dropdown-item" (click)="openFileDialog('TESLA')">Tesla</a>
+                        <input type="file" #fileInput accept=".csv" style="display: none"
+                            (change)="onFileSelected($event)" />
+                    </li>
+                </ul>
+            </li>
+
+
+            <li class="dropdown">
+                <a class="dropdown-toggle cis-userselect-none" data-toggle="dropdown">
+                    {{ 'FAKTURIERUNG' | translate }}
+                    <i class="fa fa-angle-down"></i>
+                </a>
+
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item" (click)="getFacturierungService()">Service</a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" (click)="getFacturierungLager()">Lager</a>
+                    </li>
+                </ul>
+            </li>
+
+
+        </ul>
+
+
+        <!--   <img class="img-header-logo-lang" src="./assets/vsb/img/galliker_logo_lang.png"/> -->
+    </div>
+
+    <!--SERVICEFAKTURIERUNG-->
+    <div id="fakturierungServiceId" style="display: none;">
+        <div id="vsb-dialog-header3333">
+            <h3 class="vsb-dialog-header-text">{{ "SERVICEFAKTURIERUNG" | translate }}</h3>
+        </div>
+   
+        <div class="vsb-dialog-content top-ohne-tabs">
+            <br>
+            <div class="mbsc-grid mbsc-grid-fixed"
+                style="display: flex; justify-content: center; align-items: center; height: 100%; padding: 20px; ">
+         
+                <div
+                    style="background-color: #ffffff; padding: 20px; border-radius: 15px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); width: 100%; max-width: 800px;">
+
+                    <div class="mbsc-grid mbsc-grid-fixed">
+                        <mbsc-form-group>
+                            <div class="mbsc-row mbsc-justify-content-between" style="display: flex;">
+                                <div class="mbsc-col-md-12 mbsc-form-grid">
+
+                                    <div class="mbsc-row">
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <!--                                                 <mbsc-segmented-group [(ngModel)]="serviceSelectedOption" [value]="serviceSelectedOption">
+                                                    <label class="toggle-label">{{ "PROBELAUF" | translate }}</label>
+                                                    <mbsc-segmented value="yes">{{ 'JA' | translate }}</mbsc-segmented>
+                                                    <mbsc-segmented value="no">{{ 'NEIN' | translate }}</mbsc-segmented>
+                                                </mbsc-segmented-group> -->
+
+
+                                            <mbsc-switch label="Primary" color="primary"
+                                                [(ngModel)]="service_probelauf_value_model"
+                                                [name]="probelauf_lager_value_name" style="min-width: 100% !important"
+                                                title="Auswahl"> <label> {{ "PROBELAUF" | translate }} </label>
+                                            </mbsc-switch>
+                                        </div>
+
+<!--                                         <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-select [touchUi]="false" display="bubble" class="dialog-select-feld"
+                                                [(ngModel)]="vonRKNROption_value_model" [data]="vonRKNROption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                <label class="combo-label" style="margin-right: 16px;">{{
+                                                    'SERVICE_VON_RKNR' | translate }}</label>
+                                            </mbsc-select>
+                                        </div> -->
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12 "  style="display: flex !important;">
+                                            <label class="combo-label" style="width: 350px !important; margin-left: 16px; margin-right: 16px; white-space: nowrap;">{{
+                                                'SERVICE_VON_RKNR' | translate }} </label>        
+                                                 <input class="bottom-border-only"  type="text" [(ngModel)]="vonRKNROption_value_model" />
+                                            <mbsc-select   style="width: 100% !important;"  [touchUi]="false" display="bubble"  
+                                                [(ngModel)]="vonRKNROption_value_model"
+                                                [data]="vonRKNROption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                
+                                                    
+                                                    
+                                            </mbsc-select>
+                                        </div>
+
+
+
+
+
+
+
+
+
+
+
+<!-- 
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-select [touchUi]="false" display="bubble"
+                                                [(ngModel)]="bisRKNROption_value_model" [data]="bisRKNROption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                <label class="combo-label" style="margin-right: 16px;">{{
+                                                    'SERVICE_BIS_RKNR' | translate }}</label>
+                                            </mbsc-select>
+                                        </div> -->
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12 "  style="display: flex !important;">
+                                            <label class="combo-label" style="width: 350px !important; margin-left: 16px; margin-right: 16px; white-space: nowrap;">{{
+                                                'SERVICE_BIS_RKNR' | translate }} </label>        
+                                                 <input class="bottom-border-only"  type="text" [(ngModel)]="bisRKNROption_value_model" />
+                                            <mbsc-select   style="width: 100% !important;"  [touchUi]="false" display="bubble"  
+                                                [(ngModel)]="bisRKNROption_value_model"
+                                                [data]="bisRKNROption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                
+                                                    
+                                                    
+                                            </mbsc-select>
+                                        </div>
+
+
+                                        <!-- Diese Felder erscheinen nur, wenn beide Optionen gleich sind: vRKNROptions === bRKNROptions 
+                                            <div class="mbsc-col-md-12 mbsc-col-12" *ngIf="showInputFields">
+                                                <mbsc-input [(ngModel)]="anzahl" placeholder="Anzahl">
+                                                    <label>{{ 'ANZAHL' | translate }}</label>
+                                                </mbsc-input>
+                                            </div>-->
+
+                                        <div class="mbsc-grid mbsc-grid-fixed" *ngIf="showInputFields">
+                                            <!-- Überschriften (Gleichmäßig verteilen) -->
+
+
+                                            <div 
+                                            style=" width: 600px !important;  display: flex; justify-content: space-between;">
+                                                <mbsc-select style="width: 600px !important;" [touchUi]="false" display="bubble" [filter]="true"
+                                                    [(ngModel)]="kopf_devis_value" [data]="kopf_devis_data"
+                                                    placeholder="Option">{{
+                                                        'DLPDEVIS' | translate }}
+                                                </mbsc-select>
+                                            </div>
+                                                <div 
+                                                style=" width: 600px !important; display: flex; justify-content: space-between;">
+                                                    <mbsc-select style="width: 600px !important; "  [touchUi]="false" display="bubble" [filter]="true"
+                                                        [(ngModel)]="kopf_mwst_value" [data]="kopf_mwst_data"
+                                                        placeholder="Option">{{
+                                                            'MEHRWERTST' | translate }}
+                                                    </mbsc-select>
+                                                </div>
+
+                                            <div class="mbsc-row"
+                                                style="display: flex; justify-content: space-between;">
+                                                <div class="mbsc-col" *ngFor="let header of headers"
+                                                    style="flex: 1; padding-left: 15px; padding-top: 10px;">
+                                                    <label>{{ header | translate }}</label>
+                                                </div>
+                                            </div>
+
+                                            <!-- Zeilen mit Eingaben (Gleichmäßig verteilen) -->
+                                            <div class="mbsc-row" *ngFor="let row of rows"
+                                                style="display: flex; justify-content: space-between;">
+                                                <!-- Spalte 1: Eingabefeld -->
+                                                <div class="mbsc-col" style="flex: 1;">
+
+                                                  <mbsc-input [(ngModel)]="row.value1"   
+                                                 
+                                                  type="number"  
+                                    
+                                           
+                                                      data-min="0" data-max="999"  
+                                               
+                                                     placeholder="Eingabe">
+                                                    </mbsc-input> 
+                                                </div>
+
+                                                <!-- Spalte 2: Combobox -->
+                                                <div class="mbsc-col" style="flex: 1;">
+                                                    <mbsc-select [touchUi]="false" display="bubble" [filter]="true"
+                                                    [(ngModel)]="row.value2" 
+                                                    [data]="vonDienstleistungOption"
+                                                
+                                                        placeholder="Option">
+                                                    </mbsc-select>
+                                                </div>
+
+                                                <!-- Spalte 3: Eingabefeld -->
+                                                <div class="mbsc-col" style="flex: 1;">
+                                                    <mbsc-input [(ngModel)]="row.value3" 
+                                                    
+                                              
+                                                    type="number" 
+                                                    data-role="numpad" 
+                                                    data-mode="decimal" 
+                                                    data-scale="2" 
+                                                    data-min="0" 
+                                                    data-max="99999" 
+                                                    data-step="0.50" 
+                                                    data-entry-mode="freeform"
+                                              
+                                                    
+                                                    placeholder="Eingabe 2">
+                                                    </mbsc-input>
+                                                </div>
+
+                                                <!-- Spalte 4: Eingabefeld -->
+                                                <div class="mbsc-col" style="flex: 1;">
+                                                    <mbsc-select [touchUi]="false" display="bubble" [filter]="true" style="width: 350px !important;"
+                                                    [(ngModel)]="row.value4" [data]="konto_data"
+                                                    placeholder="Option 2">
+                                                </mbsc-select>
+                                                </div>
+
+                                                <!-- Spalte 5: Combobox -->
+                                                <div class="mbsc-col" style="flex: 1;">
+                                                    <mbsc-select [touchUi]="false" display="bubble" [filter]="true" style="width: 350px !important;"
+                                                        [(ngModel)]="row.value5" [data]="kostenstelle_data"
+                                                        placeholder="Option 2">
+                                                    </mbsc-select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12 "  style="display: flex !important;">
+                                            <label class="combo-label" style="width: 350px !important; margin-left: 16px; margin-right: 16px; white-space: nowrap;">{{
+                                                'SERVICE_VON_DIENSTLEISTUNG' | translate }} </label>    
+                                                     <input class="bottom-border-only"  type="text" [(ngModel)]="vonDienstleistungOption_value_model" />
+                                            <mbsc-select   style="width: 100% !important;"  [touchUi]="false" display="bubble"  
+                                                [(ngModel)]="vonDienstleistungOption_value_model"
+                                                [data]="vonDienstleistungOption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                
+                                                    
+                                                    
+                                            </mbsc-select>
+                                        </div>
+                            
+                                        
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12 "  style="display: flex !important;">
+                                            <label class="combo-label" style="width: 350px !important; margin-left: 16px; margin-right: 16px; white-space: nowrap;">{{
+                                                'SERVICE_BIS_DIENSTLEISTUNG' | translate }} </label>    
+                                                     <input class="bottom-border-only"  type="text" [(ngModel)]="bisDienstleistungOption_value_model" />
+                                            <mbsc-select   style="width: 100% !important;"  [touchUi]="false" display="bubble"  
+                                                [(ngModel)]="bisDienstleistungOption_value_model"
+                                                [data]="vonDienstleistungOption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                
+                                                    
+                                                    
+                                            </mbsc-select>
+                                        </div>
+                            
+
+<!-- 
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-select [touchUi]="false" display="bubble"
+                                                [(ngModel)]="bisDienstleistungOption_value_model"
+                                                [data]="bisDienstleistungOption"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                <label class="combo-label" style="margin-right: 16px;">{{
+                                                    'SERVICE_BIS_DIENSTLEISTUNG' | translate }}</label>
+                                            </mbsc-select>
+                                        </div> -->
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-select [touchUi]="false" display="bubble"
+                                                [(ngModel)]="neu_gebrauch_value_model"
+                                                [data]="neu_gebraucht_kennzeichen_datum_data"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                <label  class="combo-label" style="margin-right: 16px;">{{
+                                                    'NEU_GEBRAUCHT_KENNZEICHEN' | translate }}</label>
+                                            </mbsc-select>
+                                        </div>
+
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="service_von_erledigt_datum_model" [touchUi]="false"
+                                                display="bubble" placeholder="{{ 'OPTION WÄHLEN' | translate }}">
+                                                <label>{{ "VON_ERLEDIGT_DATUM" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="service_bis_erledigt_datum_model" [touchUi]="false"
+                                                display="bubble" placeholder="{{ 'OPTION WÄHLEN' | translate }}">
+                                                <label>{{ "BIS_ERLEDIGT_DATUM" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="service_rechnungsdatum_model" [touchUi]="false"
+                                                display="bubble" placeholder="{{ 'OPTION WÄHLEN' | translate }}">
+                                                <label>{{ "SERVICE_RECHNUGSDATUM" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="service_buchungsmonat_jahr_model" [touchUi]="false"
+                                                display="bubble" dateFormat="MM yy" placeholder="Monat und Jahr...">
+                                                <label>{{ "SERVICE_BUCHUNGSMONAT_JAHR" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-select [touchUi]="false" display="bubble"
+                                                [(ngModel)]="service_RechnungsartOption_value_model"
+                                                [data]="service_RechnungsartOption_value_data"
+                                                placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                <label class="combo-label" style="margin-right: 16px;">{{ 'RECHNUNGSART'
+                                                    | translate }}</label>
+                                            </mbsc-select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </mbsc-form-group>
+                    </div>
+
+                </div>
+
+                <div class="vsb-dialog-footer">
+                    <div class="vsb-dialog-footer-wrapper">
+                        <button id="DRUCKEN_button_service" (click)="drucken_service()"
+                            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+                            {{ "DRUCKEN" | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--LAGERFAKTURIERUNG-->
+    <div id="fakturierungLagerId" style="display: none;">
+
+        <div id="vsb-dialog-header3333">
+            <h3 class="vsb-dialog-header-text">{{ "LAGERFAKTURIERUNG" | translate }}</h3>
+        </div>
+
+        <div class="vsb-dialog-content top-ohne-tabs">
+            <div class="mbsc-grid mbsc-grid-fixed"
+                style="display: flex; justify-content: center; align-items: center; height: 100%; padding: 20px;">
+
+                <div
+                    style="background-color: #ffffff; padding: 20px; border-radius: 15px; box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); width: 100%; max-width: 800px;">
+
+                    <div class="mbsc-grid mbsc-grid-fixed">
+                        <mbsc-form-group>
+                            <div class="mbsc-row mbsc-justify-content-center">
+                                <div class="mbsc-col-md-12 mbsc-form-grid">
+
+                                    <div class="mbsc-row">
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <!--                                       <mbsc-segmented-group [(ngModel)]="lagerSelectedOption" [value]="lagerSelectedOption">
+                                                    <label class="toggle-label">{{ "PROBELAUF" | translate }}</label>
+                                                    <mbsc-segmented value="yes">{{ 'JA' | translate }}</mbsc-segmented>
+                                                    <mbsc-segmented value="no">{{ 'NEIN' | translate }}</mbsc-segmented>
+                                                </mbsc-segmented-group> -->
+
+
+                                            <div>
+                                                <mbsc-switch label="Primary" color="primary"
+                                                    [(ngModel)]="lager_probelauf_value_model"
+                                                    [name]="probelauf_lager_value_name"
+                                                    style="min-width: 100% !important" title="Auswahl"> <label> {{
+                                                        "PROBELAUF" | translate }} </label>
+                                                </mbsc-switch>
+                                            </div>
+                                            <div class="mbsc-col-md-12 mbsc-col-12">
+                                                <mbsc-select [touchUi]="false" display="bubble"
+                                                    [(ngModel)]="lager_hersteller_value_model"
+                                                    [data]="lager_hersteller_data"
+                                                    placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                    <label class="combo-label" style="margin-right: 16px;">{{
+                                                        'HERSTELLER' | translate }}</label>
+                                                </mbsc-select>
+                                            </div>
+                                            <div class="mbsc-col-md-12 mbsc-col-12">
+                                                <mbsc-select [touchUi]="false" display="bubble"
+                                                    class="dialog-select-feld"
+                                                    [(ngModel)]="lager_vonRKNROption_value_model" [data]="vonRKNROption"
+                                                    placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                    <label class="combo-label" style="margin-right: 16px;">{{
+                                                        'LEAABSKD' | translate }}</label>
+                                                </mbsc-select>
+                                            </div>
+
+                                            <div class="mbsc-col-md-12 mbsc-col-12">
+                                                <mbsc-select [touchUi]="false" display="bubble"
+                                                    [(ngModel)]="lager_bisRKNROption_value_model" [data]="bisRKNROption"
+                                                    placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                    <label class="combo-label" style="margin-right: 16px;">{{
+                                                        'LEAEMPKD' | translate }}</label>
+                                                </mbsc-select>
+                                            </div>
+
+
+
+
+                                            <div class="mbsc-col-md-12 mbsc-col-12">
+                                                <mbsc-select [touchUi]="false" display="bubble"
+                                                    [(ngModel)]="lager_rechnungskunde_value_model" [data]="bisRKNROption"
+                                                    placeholder="{{ 'OPTION WÄHLEN' | translate }}" [filter]="true">
+                                                    <label class="combo-label" style="margin-right: 16px;">{{
+                                                        'RECHNUNGSKUNDE' | translate }}</label>
+                                                </mbsc-select>
+                                            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                        </div>
+
+
+
+
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="lagergeld_berechnung_bis_datum_model" [touchUi]="false"
+                                                display="bubble" placeholder="{{ 'OPTION WÄHLEN' | translate }}">
+                                                <label>{{ "LAGERGELD_BERECHNUNG_BIS_DATUM" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="lager_rechnungsdatum_model" [touchUi]="false"
+                                                display="bubble" placeholder="{{ 'OPTION WÄHLEN' | translate }}">
+                                                <label>{{ "RECHNUNGSDATUM" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+
+
+                                        <div class="mbsc-col-md-12 mbsc-col-12">
+                                            <mbsc-date class="vsb-box-input-normal"
+                                                [(ngModel)]="lager_buchungsmonat_jahr_model" [touchUi]="false"
+                                                display="bubble" dateFormat="MM yy" placeholder="Monat und Jahr...">
+                                                <label>{{ "BUCHUNGSMONAT_JAHR" | translate }}</label>
+                                            </mbsc-date>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </mbsc-form-group>
+                    </div>
+
+                </div>
+
+                <div class="vsb-dialog-footer">
+                    <div class="vsb-dialog-footer-wrapper">
+                        <button id="DRUCKEN_button_lager" (click)="drucken_lager()"
+                            class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+                            {{ "DRUCKEN" | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,31 @@
+<ion-menu [content]="content">
+   <ion-header>
+    <ion-toolbar>
+      <ion-title>Menü</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="outer-content">
+    <ion-list>
+      <ion-list-header>
+        Account
+      </ion-list-header>
+      <button ion-item ion-item (click)="accountPage()">
+        <ion-icon item-left name="person"></ion-icon>
+        Account
+      </button>
+      <button  ion-item ion-item (click)="einstellungenPage()">
+          <ion-icon item-left name="settings"></ion-icon>
+          Einstellungen
+        </button>
+        <button menuClose ion-item (click)="logout()">
+        <ion-icon item-left name="log-out"></ion-icon>
+        Logout
+      </button>
+    </ion-list>
+   
+  </ion-content>
+  
+</ion-menu>
+<ion-nav id="nav" [root]="rootPage" #content swipeBackEnabled="true">
+</ion-nav>

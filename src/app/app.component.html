@@ -1,0 +1,226 @@
+<!-- BEGIN PAGE LOADER  -->
+<!--<div class="preloader-backdrop">
+  <div class="page-preloader">Loading</div>
+</div>
+-->
+
+<ngx-loading-spinner [timeout]="60000"></ngx-loading-spinner>
+
+<!-- END PAGE LOADER  -->
+
+<!-- BEGIN PAGE  -->
+<router-outlet></router-outlet>
+<!-- END PAGE  -->
+
+<!-- START SEARCH PANEL-->
+<!--<form class="search-top-bar" action="javascript:;" method="POST">
+  <input class="form-control search-input" type="text" placeholder="Search...">
+  <button class="reset input-search-icon"><i class="ti-search"></i></button>
+  <button class="reset input-search-close" type="button"><i class="ti-close"></i></button>
+</form>
+-->
+
+<!-- BEGIN PAGA BACKDROP -->
+<div class="sidenav-backdrop backdrop"></div>
+<!-- END PAGA BACKDROP -->
+
+<!-- SCROLL TOP -->
+<div class="to-top"><i class="fa fa-angle-double-up"></i></div>
+<!-- END SCROLL TOP -->
+
+
+<!-- END SESSION TIMEOUT MODAL -->
+
+<!-- QUICK SIDEBAR-->
+<div class="quick-sidebar">
+  <ul class="nav nav-tabs tabs-line">
+   <!-- <li class="nav-item"><a class="nav-link" href="#tab-activities" data-toggle="tab"><i class="ti-notepad"></i>
+      <div>{{'AKTIVITAETEN' | translate}}</div></a></li>
+-->
+
+    <li class="nav-item"><a class="nav-link active" href="#tab-settings" data-toggle="tab"><i class="ti-settings"></i>
+        <div>{{'EINSTELLUNGEN' | translate}}</div></a></li>
+
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane" id="tab-activities">
+      <div class="chat-list">
+        <div class="scroller-activities">
+          <div class="media-list">
+
+            <p class="text-center h4 mb-3 text-lighter" *ngIf="globalService.user_activities == null">{{ 'LADEN' | translate}}...</p>
+
+<!--
+            <ng-container *ngFor="let status of globalService.user_activities">
+              <a class="media">
+                <div class="cis-padding-right-14">
+                    <ng-container *ngIf="status.BESSTATCD == 'CI01'">
+                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i  class="cis-font-weight-600 ti-pencil-alt"></i></span>
+                        </ng-container>
+                        <ng-container *ngIf="status.BESSTATCD == 'CI02'">
+                           <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i  class="cis-font-weight-600 ti-package"></i></span>
+                         </ng-container>
+                         <ng-container *ngIf="status.BESSTATCD == 'CI03'">
+                               <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="cis-font-weight-600 ti-map-alt"></i></span>
+                       </ng-container>
+                       <ng-container *ngIf="status.BESSTATCD == 'CI04'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i   class="cis-font-weight-600 ti-map-alt"></i></span>
+                    </ng-container>
+                    <ng-container *ngIf="status.BESSTATCD == 'CI05'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i  class="cis-font-weight-600 ti-timer"></i></span>
+                    </ng-container>
+                    <ng-container *ngIf="status.BESSTATCD == 'CI06'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i  class="cis-font-weight-600 ti-close"></i></span>
+                    </ng-container>
+
+                    <ng-container *ngIf="status.BESSTATCD == 'CI07'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="cis-font-weight-600 ti-close"></i></span>
+                    </ng-container>
+                    <ng-container *ngIf="status.BESSTATCD == 'CI08'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="cis-font-weight-600 ti-user"></i></span>
+              </ng-container>
+
+              <ng-container *ngIf="status.BESSTATCD == 'CI10'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+          </ng-container>
+          <ng-container *ngIf="status.BESSTATCD == 'CI09'">
+              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+      </ng-container>
+      <ng-container *ngIf="status.BESSTATCD == 'CI11'">
+          <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+  </ng-container>
+
+      <ng-container *ngIf="status.BESSTATCD == 'CI12'">
+          <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+  </ng-container>
+
+      <ng-container *ngIf="status.BESSTATCD == 'CI13'">
+              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-plus"></i></span>
+      </ng-container>
+
+      <ng-container *ngIf="status.BESSTATCD == 'CI15'">
+          <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-map-alt"></i></span>
+        </ng-container>
+
+        <ng-container *ngIf="status.BESSTATCD == 'CI16'">
+            <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-plus"></i></span>
+          </ng-container>
+
+              <ng-container *ngIf="status.BESSTATCD == 'CI17'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-key"></i></span>
+                  </ng-container>
+                  <ng-container *ngIf="status.BESSTATCD == 'CI18'">
+                     <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-user"></i></span>
+                   </ng-container>
+
+                  <ng-container *ngIf="status.BESSTATCD == 'CI19'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-clipboard"></i></span>
+              </ng-container>
+                  <ng-container *ngIf="status.BESSTATCD == 'CI20'">
+                      <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+              </ng-container>
+
+
+
+              <ng-container *ngIf="status.BESSTATCD == '4062'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+          </ng-container>
+
+            <ng-container *ngIf="status.BESSTATCD == '4060'">
+              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-comment"></i></span>
+          </ng-container>
+
+          <ng-container *ngIf="status.BESSTATCD == '4061'">
+              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-check"></i></span>
+          </ng-container>
+
+                </div>
+                <div class="media-body"><small class="float-right text-muted">{{status.BESAERDAT | date:'dd.MM.yy'}} {{status.BESERZEI.substring(0,5)}}</small>
+                <div class="media-heading">{{status.FAHRGESTELLNUMMER}}</div>
+                <div class="font-13 text-lighter">{{ status.BESSTATCD | translate }}<ng-container *ngIf="status.DIENSTLEISTUNG_BESCHREIBUNG != 'unbekannt' && DIENSTLEISTUNG_BESCHREIBUNG != undefined"> ({{status.DIENSTLEISTUNG_BESCHREIBUNG}})</ng-container> </div>
+              </div></a>
+            </ng-container>
+
+          -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+    <div class="tab-pane active" id="tab-settings">
+      <div class="scroller">
+
+
+        <div class="font-bold mb-4 mt-2">Bauer YMS {{'EINSTELLUNGEN' | translate}}</div>
+        <div class="settings-item">{{ 'SPRACHE' | translate }}
+            <select class="selectpicker" ([ngModel])="selectedLanguage" #select (change)="languageChanged(select.value)"  name="languagepicker" data-width="fit">
+                <option  value="DE" data-content='<span class="flag-icon flag-icon-de cis-flag-option-style"></span>'></option>
+                <option value="EN"data-content='<span class="flag-icon flag-icon-gb cis-flag-option-style"></span>'></option>
+              <!--  <option value="FR"data-content='<span class="flag-icon flag-icon-fr cis-flag-option-style"></span>'></option>
+                <option value="IT"data-content='<span class="flag-icon flag-icon-it cis-flag-option-style"></span>'></option>
+        -->
+              </select>
+        </div>
+
+        <div *ngIf="false" class="settings-item">{{'PASSWORT_AENDERN' | translate}}
+          <button (click)="passwort_aendern()" class="btn btn-sm btn-secondary btn-rounded">{{'AENDERN' | translate}} </button>
+        </div>
+
+        <ng-container *ngIf="globalService.REF01.berechtigungslevel == '1' || globalService.REF01.berechtigungslevel == '0'">
+        <div class="settings-item">{{'SPRACHDATEIEN_NEU_LADEN' | translate}}
+          <button (click)="sprachdateien_laden()" class="btn btn-sm btn-secondary btn-rounded">{{'LADEN' | translate}} </button>
+        </div>
+        </ng-container>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="modal" id="passwort_change_neu" aria-labelledby="passwort_change_dialog" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <form class="modal-content" [formGroup]="passwort_change_form"  (ngSubmit)="changePasswort()">
+            <div class="modal-header p-4">
+                <h5 class="modal-title">{{ 'PASSWORT_AENDERN'| translate }}</h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body p-2">
+                <div class="form-group mb-2">
+
+                    <div class="form-horizontal">
+                        <div class="cis-padding-top25">
+
+
+                          <div class="form-group mb-4">
+                            <label class="font-weight-bold">{{ 'ALTES_PASSWORT'| translate }}</label>
+                            <input class="form-control" autocomplete="off"  formControlName="passwort_alt"  maxlength="15" type="password" placeholder="{{ 'ALTES_PASSWORT'| translate }}">
+                        </div>
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">{{ 'NEUES_PASSWORT'| translate }}</label>
+                                <input class="form-control" autocomplete="off"  formControlName="passwort_neu"  maxlength="15" type="password" placeholder="{{ 'NEUES_PASSWORT'| translate }}">
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">{{ 'PASSWORT_WIEDERHOLEN'| translate }}</label>
+                                <input class="form-control" autocomplete="off" formControlName="passwort_wiederholung"  maxlength="15"  type="password" placeholder="{{ 'PASSWORT_WIEDERHOLEN'| translate }}">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-start bg-primary-50">
+               <button class="btn btn-primary btn-rounded mr-3"  [disabled]="passwort_change_form.valid == false || checkSamePasswort() == false" type="submit">{{ 'ÜBERNEHMEN'| translate }}</button>
+            </div>
+        </form>
+    </div>
+  </div>
+
+</div>
+
+
+
+

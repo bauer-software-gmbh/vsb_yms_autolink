@@ -1,0 +1,181 @@
+
+
+<div class="page-content fade-in-up">
+    <div class="flexbox-b mb-3">
+        <span class="mr-4 static-badge badge-primary"><i class="fa fa-key"></i></span>
+        <div>
+            <h5 class="font-strong">{{ 'PROGRAMMBERECHTIGUNGEN'| translate }}</h5>
+            <div class="text-light">{{ 'HIER_KÖNNEN_SIE_DIE_BERECHTIGUNGEN_FÜR_DIE_JEWEILIGEN_PROGRAMME_VERTEILEN'| translate }}</div>
+        </div>
+    </div>
+
+    <div id="container-berechtigungskonflikte">
+
+        </div>
+
+<div class="row">
+
+
+    <div class="col-lg-3">
+
+            <div class="mb-5">
+                    <button class="btn btn-primary btn-rounded btn-block"  (click)="berechtigungLaden_LoginBenutzer()" role="button">
+                    <span class="btn-icon"><i class="la la-refresh"></i>{{ 'MEIN_BERECHTIGUNGSPROFIL_LADEN'| translate }}</span>
+            </button>
+            </div>
+
+        <div class="form-group mb-5">
+                <label class="form-control-label">{{ 'MENÜ_PROGRAMME'| translate }} <i  class="fa fa-info-circle margin-left-10 cis-font-size-18" id="infoprogrammicon" (click)="openProgrammeInfoIcon()" data-container="body" data-toggle="popover" data-html="true" data-placement="right"></i> </label>
+                <select [(ngModel)]="selectProgram" title="{{ 'NOCH_NICHT_DEFINIERT' | translate }}" (change)="getBerechtigungList(false)" name="selectProgram" data-container="body" class="selectpicker form-control">
+               
+                        <option *ngFor="let programm of cis_progammme"  [disabled]="programm.disabled"  [ngValue]="programm.smartid">{{programm.title}} <ng-container *ngIf="programm.berechtigt">★</ng-container> </option>
+ 
+               
+                </select>
+
+            </div>
+
+<ng-container *ngIf="globalService.REF01.berechtigungslevel != '0'">
+        <div class="ibox-body mb-3">
+        <label class="form-control-label">{{ 'WEBKUNDE_AUSWÄHLEN'| translate }}</label>
+            <div>
+             
+               <select [(ngModel)]="selectedWebkunde" title="{{ 'NOCH_NICHT_DEFINIERT' | translate }}"  (change)="webkundeSelected()" class="selectpicker form-control btn-primary"  data-container="body" data-live-search="true" id="webkundeSelect" name="selectCustomer" data-style="btn-primary">
+            <option *ngFor="let webkunde of this.webkunden_list" [ngValue]="webkunde.id">{{webkunde.name}}</option>
+          </select>
+
+            </div>
+        </div>
+
+        <ng-container *ngIf="selectedWebkunde != null">
+        <div class="ibox-body">
+
+            <div class="funkyradio margin-bottom-30">
+                <div class="funkyradio-primary">
+                    <input type="radio" name="webkunde_radio" [value]="selectedWebkunde" (click)="setSelectedBenutzer(selectedWebkunde)" [(ngModel)]="modelselectedBenutzer"  id="webkunde_radio" />
+                    <label class="mt-0 cis-font-weight-700 cis-font-size-16" for="webkunde_radio">{{'WEBKUNDE_KONFIGURIEREN' | translate }} </label>
+                </div>
+            </div>
+
+            <ul class="nav nav-pills nav-fill">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tab-gruppen" data-toggle="tab">{{ 'GRUPPEN'| translate }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tab-benutzer" data-toggle="tab">{{ 'USERS'| translate }}</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade" id="tab-gruppen">
+
+                        <div class="funkyradio">
+
+                                <div class="form-group mb-3">
+                                        <input class="form-control form-control-air" (input)="filterGruppe($event.target.value)" type="text" placeholder="{{ 'GRUPPE_SUCHEN'| translate }}">
+                                    </div>
+
+                            <div class="funkyradio">
+                                <ng-container *ngFor="let gruppe of gruppen_list; let i = index" >
+                                <div class="funkyradio-primary">
+                                    <input type="radio" name="gruppe_radio"  value="{{gruppe.id}}" (click)="setSelectedBenutzer(gruppe.id)" [(ngModel)]="modelselectedBenutzer"  id="gruppe_radio{{i}}" />
+                                    <label class="mt-0" for="gruppe_radio{{i}}">{{gruppe.name}}</label>
+                                </div>
+                            </ng-container>
+              </div>
+                        </div>
+
+                    </div>
+                    <div class="tab-pane fade" id="tab-benutzer">
+
+                            <div class="form-group mb-3">
+                                    <input class="form-control form-control-air" (input)="filterBenutzer($event.target.value)" type="text" placeholder="{{ 'BENUTZER_SUCHEN'| translate }}">
+                                </div>
+
+                        <div class="funkyradio">
+                            <ng-container *ngFor="let benutzer of benutzer_list; let i = index">
+                            <div class="funkyradio-primary">
+                                <input type="radio" name="benutzer_radio" value="{{benutzer.loginid}}" (click)="setSelectedBenutzer(benutzer.loginid)" [(ngModel)]="modelselectedBenutzer" id="benutzer_radio{{i}}"/>
+                                <label class="mt-0" for="benutzer_radio{{i}}">{{benutzer.name}} ({{benutzer.loginid}})<small class="margin-right-5 float-right text-muted" style="color: #2a3a4c!important;">{{benutzer.gruppenname.trim(3)}}</small></label>
+                            </div>
+                        </ng-container>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </ng-container>
+    </div>
+
+
+    <div class="col-lg-9">
+        <div class="ibox">
+            <div class="ibox-body tab-content">
+                <div class="tab-pane fade active show" id="accordion-1">
+
+                    <div class="clearfix margin-bottom-10">
+                    <h3 class="font-strong mb-4 text-primary float-left">{{programm_title}}
+                            <ng-container *ngIf="globalService.REF01.berechtigungslevel == '0' && selectProgram != null"><span class="margin-left-10 cis-color-berechtigung-rot">{{ 'BERECHTIGUNGEN_WERDEN_GLOBAL_GESETZT!'| translate }}</span></ng-container>
+                            <ng-container *ngIf="globalService.REF01.berechtigung_benutzerid != globalService.REF01.login_benutzerid && selectProgram != null && programm_title != '' && selectedBenutzer != ''"><span class="margin-left-10" style="color: #f75a5f"> {{globalService.REF01.berechtigung_benutzername}}</span></ng-container>
+                        </h3>
+
+                        <button (click)="openProgrammVorschau()" type="button" *ngIf="programm_title != '' && selectedBenutzer != null && selectedBenutzer != '' && modul_list.length > 0 && (!this.selectedBenutzer.startsWith('wkn'))" class="btn btn-primary float-right">{{'VORSCHAU_ANZEIGEN' | translate}}</button>
+                 
+                        </div>
+                    <ul class="list-group list-group-divider list-group-full berechtigung-list d-block">
+
+
+                        <ng-container *ngFor="let modul of modul_list;">
+
+                            <li class="list-group-item">
+                                <a class="font-strong" data-toggle="collapse"  [class.disable-permission-modul]="checkAbhaengigkeiten(modul) || !modul.haspermission" (click)="openBerechtigung(modul, modul.click_collapse)" href="#cont{{modul.modulindex}}">
+
+                                        <div class="row">
+                                                <div class="col-sm-9">
+                                                        {{ modul.modulname }} <span class="color-red-1">{{modul.text_abhaengigkeiten}}</span>
+                                            </div>
+
+                                            <div class="col-sm-3">
+                                                <span *ngIf="modul.default" class="badge badge-pill berechtigung-badge-default">{{ 'DEFAULT'| translate }}</span>
+                                                <span *ngIf="!modul.default" class="badge badge-info badge-pill berechtigung-badge-angepasst">{{ 'ANGEPASST'| translate }}</span>
+                                                <span *ngIf="modul.call_level == 0" class="badge badge-primary badge-pill">{{ 'ADMIN' | translate }}</span>
+                                                </div>
+                                            </div>
+
+
+                                 </a>
+
+
+                                <div class="collapse {{modul.classname}}_collapse" id="cont{{modul.modulindex}}">
+                                        <div class="p-3 bg-primary-50 mt-3">
+                                        <div class="form-group">
+                                             <div class="{{modul.classname}} mb-2" id="berechtigung_container_prognr_{{modul.modulindex}}">
+
+
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                       </div>
+                            </li>
+
+                        </ng-container>
+
+
+                        <span class="help-block mt-5 cis-color-berechtigung-rot" *ngIf="selectProgram == '61'">{{'BERECHTIGUNGEN_WERDEN_FUER_ALLE_PROGRAMME_UEBERNOMMEN_UEBERPRÜFEN_SIE_DIE_ABHAENIGKEITEN' | translate}}</span>
+               
+
+                        </ul>
+                    </div>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+</div>

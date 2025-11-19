@@ -1,0 +1,101 @@
+<div class="page-content fade-in-up">
+        <div class="flexbox-b mb-5">
+            <span class="mr-4 static-badge badge-primary"><i class="fa fa-users"></i></span>
+            <div>
+                <h5 class="font-strong">Benutzerverwaltung</h5>
+                <div class="text-light">In diesem Bereich können Sie die Benutzer und Benutzergruppen verwalten</div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-3 col-md-4">
+               
+                    <div class="ibox-body mb-5">
+                            <label class="form-control-label">Webkunde auswählen</label>
+                                <div>
+                                    <select  title="Noch nicht definiert"  class="selectpicker show-tick form-control btn-primary" data-style="btn-primary">
+                                        <option>Avag GmbH</option>
+                                        <option>Ford GmbH</option>
+                                        <option>Händler X2</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                 
+
+                      
+                <ul class="list-group list-group-divider">
+           
+                        <div class="d-flex justify-content-between list-group-item">
+                                <h4 class="d-flex align-items-start" style="margin: 0">Gruppen</h4>
+
+                                <a class="dropdown-toggle font-18 d-flex align-items-end " data-toggle="dropdown"><i class="ti-settings"></i></a>
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <a class="dropdown-item"><i class="ti-pencil mr-2"></i>Umbennen</a>
+                                    <a class="dropdown-item"><i class="ti-eraser mr-2"></i>Löschen</a>
+                                </div>
+        
+                            </div>
+
+                    
+
+                    <li class="list-group-item flexbox">
+                        <a class="flexbox-b"  ><i class="la la-users mr-3 font-18"></i>Gruppe AAAAA</a>
+                <span class="badge badge-primary badge-circle">10</span>
+            </li>
+                    <li class="list-group-item flexbox">
+                        <a class="flexbox-b"  ><i class="la la-users mr-3 font-18"></i>Gruppe BBBB</a>
+                        <span class="badge badge-primary badge-circle">4</span>
+                    </li>
+                    <li class="list-group-item flexbox">
+                        <a class="flexbox-b"  ><i class="la la-users mr-3 font-18"></i>Gruppe CCCC</a>
+                        <span class="badge badge-primary badge-circle">5</span>
+                    </li>
+                    <li class="list-group-item flexbox">
+                        <a class="flexbox-b"  ><i class="la la-users mr-3 font-18"></i>Gruppe DDDD</a>
+                        <span class="badge badge-primary badge-circle">8</span>
+                    </li>
+                    <li class="list-group-item flexbox">
+                        <a class="flexbox-b"  ><i class="la la-users mr-3 font-18"></i>Gruppe FFFF</a>
+                        <span class="badge badge-primary badge-circle">0</span>
+                    
+                    </li>
+
+                </ul>
+ 
+                <button class="btn btn-primary btn-rounded btn-block mt-4" data-toggle="modal" data-target="#new-question-dialog">
+                        <span class="btn-icon"><i class="la la-plus-circle"></i>Neue Gruppe</span>
+                    </button>
+            </div>
+
+
+            <div class="col-lg-9 col-md-8">
+                <div class="ibox" id="mailbox-container">
+              
+                        <ag-grid-angular
+                        #agGrid
+                        style="height: 500px"
+                        class="ag-theme-balham"
+                          
+                         
+                        [pagination]="true"
+                        >
+                      </ag-grid-angular>
+
+        </div>
+    </div>
+    
+    <style>
+        .table-inbox tr.unread {
+            font-weight: 600;
+        }
+    
+        .table-inbox tr>td:first-child {
+            padding-left: 1.5rem
+        }
+    
+        .table-inbox tr>td:last-child {
+            padding-right: 1rem
+        }
+    </style>
+    

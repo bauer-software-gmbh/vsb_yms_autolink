@@ -1,0 +1,104 @@
+<div class="overlay"></div>
+<div class="cover"></div>
+<div class="ibox register-content">
+    <div class="text-center height-40">
+        <span class="auth-head-icon"><i class="la la-user-plus"></i></span>
+    </div>
+   
+    <form class="form-info" action="javascript:;">
+            <div class="ibox-body no-paddingtopbottom">
+
+                 <form>
+                                <fieldset class="admin">
+                                  <legend class="admin-legend">Admin Login</legend>
+                                  <div class="row">
+                                  <div class="col-sm-6 form-group mb-0">
+                                        <div class="input-group-icon input-group-icon-left">
+                                                <span class="input-icon input-icon-left"><i class="ti-user"></i></span>
+                                                <input class="form-control" type="text" #input (input)="input.value=$event.target.value.toUpperCase()" placeholder="iSeries Login-ID">
+                                            </div>
+                                    </div>
+                                    <div class="col-sm-6 form-group mb-0">
+                                            <div class="input-group-icon input-group-icon-left">
+                                                    <span class="input-icon input-icon-left"><i class="ti-lock"></i></span>
+                                                    <input class="form-control" type="password" placeholder="iSeries Passwort">
+                                                </div>
+                                    </div>   
+                                </div>
+                                </fieldset>
+                              </form>
+
+                              <div class="ibox-head">
+                                    <div class="ibox-title">{{ 'NEUE_BENUTZER_ANLEGEN'| translate }}</div>
+                                </div>
+
+                              <div class="ibox-body">
+
+
+                                    <div class="form-group mb-7 row">
+                                            <div class="col-sm-4">
+                                                <label>{{ 'WEBKUNDE'| translate }}</label>
+                                                <select class="form-control">
+                                                        <option *ngFor="let webkunde of webkunden;let i = index" [ngValue]="webkunde">{{webkunde}}</option>
+                                               </select>
+                                             </div> 
+                                          
+                            </div>
+    
+                                    <div class="row">
+                                        <div class="col-sm-4 form-group mb-4">
+                                            <label>{{ 'SPRACHEN'| translate }}</label>
+                                            <select class="form-control">
+                                                    <option *ngFor="let sprache of sprachen;let i = index" [ngValue]="sprache">{{sprache}}</option>
+                                           </select>
+                                        </div>
+                                        <div class="col-sm-4 form-group mb-4">
+                                            <label>{{ 'MANDANT'| translate }}</label>
+                                            <input class="form-control"  [(ngModel)]="modelMandant" name="modelMandant" type="text">
+                                        </div>
+                                        <div class="col-sm-4 form-group mb-4">
+                                                <label>{{ 'FIRMA'| translate }}</label>
+                                                <input class="form-control"  [(ngModel)]="modelFirma" name="modelFirma" type="text">
+                                            </div>
+                                        </div>      
+
+                                    <div class="row">
+                                        <div class="col-sm-4 form-group mb-4">
+                                            <label>Login-ID</label>
+                                            <input class="form-control" type="text" [(ngModel)]="modelLoginID" name="modelLoginID">
+                                        </div>
+                                        <div class="col-sm-4 form-group mb-4">
+                                            <label>{{ 'NAME'| translate }}</label>
+                                            <input class="form-control" type="text" [(ngModel)]="modelName" name="modelName">
+                                        </div>
+                                        <div class="col-sm-3 form-group mb-4">
+                                                <label>{{ 'ROLLE'| translate }}</label>
+                                                <select class="form-control" [(ngModel)]="modelRole" name="modelRole">
+                                                        <option *ngFor="let role of roles;let i = index" [ngValue]="role">{{role}}</option>
+                                                    </select>
+                                            </div>
+                                            <div class="col-sm-1 form-group mb-4 align-self-end">
+                                                    <label></label>
+                                                    <button class="btn btn-primary btn-icon-only btn-circle btn-sm btn-air" (click)="addUser()"><i class="la la-plus"></i></button>
+                                                </div>   
+                                    </div>
+
+                                    <div class="form-group mb-4">
+                                          <!--  DEPCRECATED <tag-input [(ngModel)]="modelUserTags" name="modelUserTags"  [maxItems]="0"></tag-input> -->
+                                    </div>
+                                </div>
+
+                                <div class="ibox-footer">
+                                        <button class="btn btn-primary mr-2" type="button">{{ 'BESTÄTIGEN'| translate }}</button>
+                                        <button class="btn btn-secondary"  routerLink="/login" type="reset">{{ 'ABBRECHEN'| translate }}</button>
+                                    </div>
+                              
+            </div>
+          
+        </form>
+
+
+<alert></alert>
+
+</div>
+

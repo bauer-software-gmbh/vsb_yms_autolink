@@ -1,0 +1,212 @@
+<div class="page-content fade-in-up">
+  <div class="flexbox-b mb-3">
+      <span class="mr-4 static-badge badge-primary"><i class="fa fa-bar-chart"></i></span>
+      <div>
+          <h5 class="font-strong">{{'AUSWERTUNG_KONFIGURATOR' | translate}}</h5>
+          <div class="text-light">{{'AUSWERTUNG_KONFIGURATOR_HEADER' | translate }}</div>
+      </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-3 col-md-7">
+      <div class="ibox-body">
+        <button (click)="neueAuswertung()" class="btn btn-lg btn-primary btn-block btn-air">{{ 'NEUE_ABFRAGE'| translate }}</button>
+
+        <div *ngIf="show_input_neueabfrage" class="form-group mb-4 margin-top-20">
+          <div class="input-group">
+              <input class="form-control height-40"  [(ngModel)]="abfrage_name_hinzufuegen" type="text" placeholder="{{'NAME_DER_SQL_ABFRAGE' | translate }}">
+              <span class="input-group-btn">
+                  <button [disabled]="abfrage_name_hinzufuegen.length == 0"(click)="setNeueAuswertung()" class="btn btn-outline-secondary height-40">{{ 'ABFRAGE_ANLEGEN'| translate }}</button>
+              </span>
+          </div>
+      </div>
+      </div>
+
+<div class="margin-top-20">
+
+  <div class="form-group mb-3">
+    <input class="form-control form-control-air" [(ngModel)]="filterAuswertungSearch" (input)="filterAuswertungen(filterAuswertungSearch)" type="text" placeholder="{{ 'AUSWERTUNG_SUCHEN'| translate }}">
+</div>
+
+    <div class="funkyradio scroller padding-right-10" data-height="800px" >
+        <ng-container *ngFor="let name of auswertungen_list; let i = index" >
+        <div class="funkyradio-primary">
+            <input type="radio" name="auswertung_radio"  [value]="name" (click)="getSelectedAuswertung(name)" [(ngModel)]="selectedAuswertung"  id="auswertung_radio{{i}}" />
+            <label class="mt-0" for="auswertung_radio{{i}}">{{name}}</label>
+        </div>
+    </ng-container>
+</div>
+</div>
+
+  
+<ng-container *ngIf="checkAbfrageChanged()">
+  true
+</ng-container>
+
+
+<ng-container *ngIf="!checkAbfrageChanged()">
+  false
+</ng-container>
+
+
+    </div>
+
+    <div class="ibox col-lg-6 padding-left-right-0" [class.disable_bereich]="disable_selected_view">
+      <div class="ibox-body padding-bottom-80">
+
+
+          <div class="tab-content">
+          <div class="tab-pane fade show active text-left margin-top-20" id="tab-5-1">
+            <div class="d-flex">
+              <div>
+                <h3 class="mt-1"><span class="text-primary">{{'SQL_ABFRAGE_DEFINIEREN' | translate}}</span>
+                </h3><small class="text-muted cis-font-size-16">{{selected_auswertung.namen_bearbeiten_namen}}</small>
+
+              </div>
+              <div class="ml-auto">
+                <div class="text-right">
+                  <button (click)="setSelectedAuswertung(true)"   [ngClass]="(!checkAbfrageChanged() || this.selected_auswertung.abfrage_select.trim().length == 0 || this.selectedAuswertung == null) ? 'btn-secondary' : 'btn-danger'" [disabled]="!checkAbfrageChanged() || this.selected_auswertung.abfrage_select.trim().length == 0 || this.selectedAuswertung == null"  class="btn btn-air mr-2"  >{{'ABFRAGE_PRUEFEN_SPEICHERN' | translate}}</button>
+          </div>
+              </div>
+         </div>
+
+         <div class="sql-wrapper-div">
+            <div class="form-group mb-4">
+
+              <div class="text-muted font-13 sql-tag-position">
+                <span class="badge badge-primary">SELECT</span>
+              </div>
+              <!--  <span>z.B. SELECT FELDNAME1, FELDNAME2ZDREFNR</span> -->
+              <textarea spellcheck="false" (input)="checkAbfrageChanged()" [(ngModel)]="selected_auswertung.abfrage_select" class="form-control" rows="3"></textarea>
+          </div>
+
+          <div class="form-group mb-4">
+            <div class="text-muted font-13 sql-tag-position">
+              <span class="badge badge-primary">FROM</span>
+            </div>
+            <textarea spellcheck="false"  (input)="checkAbfrageChanged()"  [(ngModel)]="selected_auswertung.abfrage_from"  class="form-control" rows="3"></textarea>
+        </div>
+        <div class="form-group mb-4">
+          <div class="text-muted font-13 sql-tag-position">
+            <span class="badge badge-primary">WHERE</span>
+          </div>
+          <textarea spellcheck="false" (input)="checkAbfrageChanged()" [(ngModel)]="selected_auswertung.abfrage_where"  class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="form-group mb-4">
+          <div class="text-muted font-13 sql-tag-position">
+            <span class="badge badge-primary">GROUP BY</span>
+          </div>
+          <textarea spellcheck="false"  (input)="checkAbfrageChanged()" [(ngModel)]="selected_auswertung.abfrage_group_by"  class="form-control" rows="3"></textarea>
+      </div>
+
+      <div class="form-group mb-4">
+        <div class="text-muted font-13 sql-tag-position">
+          <span class="badge badge-primary">ORDER BY</span>
+        </div>
+        <textarea  spellcheck="false" (input)="checkAbfrageChanged()"  [(ngModel)]="selected_auswertung.abfrage_order_by" class="form-control" rows="3"></textarea>
+    </div>
+
+  </div>
+
+
+          </div>
+          <div class="tab-pane fade" id="tab-5-2">
+
+          </div>
+        </div>
+      </div>
+
+
+      <div class="ibox-footer">
+        <button class="btn btn-sm btn-secondary  tab-footer-button" type="button"  (click)="deleteSelectedAuswertung()">{{ 'ABFRAGE_LOESCHEN' | translate }}</button>
+    </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-7" [class.disable_bereich]="disable_selected_view">
+
+      <div class="ibox-body">
+      <button class="btn btn-lg btn-primary btn-block btn-air"  (click)="openVorschau()" [disabled]="checkAbfrageChanged() || this.selected_auswertung.abfrage_select.trim().length == 0 ">{{ 'VORSCHAU_ANZEIGEN_OHNE_BERECHTIGUNG'| translate }}</button>
+    </div>
+
+<div class="form-group mb-4 margin-top-20">
+                        <div class="input-group">
+                            <input class="form-control height-40"  [(ngModel)]="selected_auswertung.namen_bearbeiten_neu_name_aendern_input"  type="text" placeholder="{{'NAME_DER_SQL_ABFRAGE' | translate }}">
+                            <span class="input-group-btn">
+                                <button [disabled]="selected_auswertung.namen_bearbeiten_neu_name_aendern_input == selected_auswertung.namen_bearbeiten_namen" (click)="changeSelectedAuswertungName()" class="btn btn-outline-secondary height-40">{{ 'BEZEICHNUNG_AENDERN'| translate }}</button>
+
+                              </span>
+                        </div>
+                    </div>
+
+       <!--           
+    <div   [class.disable_bereich]="checkAbfrageChanged() || this.selected_auswertung.abfrage_select.trim().length == 0" class="ibox-body alert alert-primary alert-bordered margin-top-20">
+        <h5 class="mt-4 mb-4">{{'BERECHTIGUNGEN_ZUWEISEN' | translate }}</h5>
+        <div class="form-group mb-4">
+
+
+      <ul class="media-list media-list-divider">
+          <li class="media align-items-center" *ngFor="let item of selected_auswertung.datenrechte_datenrechte_der_abfrage">
+            <span class="btn-icon-only btn-primary mr-3"><i class="fa fa-key"></i></span>
+
+            <div class="media-body d-flex align-items-center">
+                  <div class="flex-1">
+                      <div class="media-heading cis-font-weight-600 cis-font-size-18"> {{item.datenrecht_display}}</div><small class="text-muted cis-font-size-16">{{item.column_feld}}</small></div>
+                  <button (click)="deleteBerechtigungListElement(item)" class="btn btn-sm btn-outline-danger btn-rounded">{{'ENTFERNEN' | translate}}</button>
+              </div>
+          </li>
+      </ul>
+
+        </div>
+        <div class="text-right">
+                <button mbsc-scroller #berechtigungScroller="mobiscroll" [mbsc-options]="scrollerBubbleSettings" [disabled]="disable_selected_view" class="btn btn-primary btn-air mr-2"  >{{'NEUE_ZUORDNUNG' | translate}}</button>
+        </div>
+      </div>
+    -->
+
+  </div>
+</div>
+
+
+<div class="modal fade" id="vorschau_auswertung" aria-labelledby="berechtigung-konflikt-dialog" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered vorschau-dialog-style" role="document">
+      <form class="modal-content">
+          <div class="modal-header p-4">
+              <h5 class="modal-title">{{ 'VORSCHAU_AUSWERTUNG' | translate }}</h5>
+              <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">×</span>
+              </button>
+          </div>
+          <div class="modal-body p-3">
+              <div class="form-group mb-4 overflow-hidden">
+                  <label class="text-muted mb-4">{{this.selected_auswertung.namen_bearbeiten_namen}}</label>
+
+                  <div class="ibox-body ibox-body-vorschau-sql">
+
+                    <ag-grid-angular #vorschauTabelleGrid
+                    id="auftragsverwaltung_haupt_tabelle" class="ag-theme-balham vorschau-sql-aggrid-style"
+                    [localeText]="globalService.tabelle_localeText"
+                    [enableCellTextSelection]="true"
+                    [defaultColDef]="vorschauTabelle_defaultColDef"
+                    [rowGroupPanelShow]="rowGroupPanelShow"
+                    [columnTypes]="haupttabelle_columnTypes"
+                    [paginationAutoPageSize]="true"
+                    [getRowNodeId]="getRowNodeId"
+                    [rowData]="vorschauTabelle_rowData"
+                    [applyColumnDefOrder]="true"
+                    [columnTypes]="vorschauTabelle_columnTypes"
+                    [columnDefs]="vorschauTabelle_columnDefs">
+
+
+                   </ag-grid-angular>
+                  </div>
+
+              </div>
+          </div>
+          <div class="modal-footer justify-content-start bg-primary-50">
+           <!--   <button class="btn btn-primary btn-rounded mr-3" type="button" disabled]="selectedServices.length < 1 || ServiceAnlegenisClicked == true" (click)="servicesAnlegen()">{{ 'SERVICES_ANLEGEN' | translate }}</button>
+            -->
+          </div>
+      </form>
+  </div>
+</div>

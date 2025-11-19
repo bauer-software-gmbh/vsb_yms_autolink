@@ -1,0 +1,589 @@
+<div class="page-content fade-in-up">
+  <div class="row">
+    <div class="col-lg-12 mb-3">
+      <div class="flexbox mb-2">
+        <div class="flexbox">
+                
+          <button [disabled]="refresh_button_disable" class="btn btn-secondary btn-fix min-width-150"
+            (click)="refreshHaupttabelle()">
+            <span class="btn-icon"><i class="la la-refresh"></i>{{ "AKTUALISIEREN" | translate }}
+            </span>
+          </button>
+          <div class="dropdown margin-left-right-10">
+            <!-- <button *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(0) == 1" -->
+            <button class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+              {{ "ALS_EXCEL_EXPORTIEREN" | translate }}
+            </button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" (click)="onExcelExport(false)">{{
+                "ALLE_EINTRAEGE" | translate
+                }}</a>
+              <!--   <a [class.content-deaktivieren]="haupttabelle_selectedRow == null"
+                                (click)="onExcelExport(true)"
+                                class="dropdown-item">{{ 'AUSGEWAEHLTE_FAHRZEUGE'| translate }}</a>
+                        -->
+            </div>
+          </div>
+
+          <div style="margin-right: 10px">
+            <button [class.disable_bereich]="this.selectedProgramValue == null" (click)="toggleFloatingFilter()"
+              class="btn btn-secondary btn-icon-only btn-air" [class.btn-primary]="
+                this.haupttabelle_defaultColDef.floatingFilter
+              ">
+              <i class="la la-filter"></i>
+            </button>
+          </div>
+
+
+          <!-- <mbsc-select  [group]="true" [data]="this.ST_PROGRAMM_AA_IDX_NAM_KEY_TEX" display="center" [filter]="true" [buttons]="undefined" label="Local data" labelStyle="stacked" inputStyle="box" placeholder="Please select..."></mbsc-select> -->
+
+
+          <mbsc-select style="min-width: 800px;"  #selectedProgram [(ngModel)]="selectedProgramValue" (onSet)="set_HauptTabelle_init()" [filter]="true"
+            [group]="true" placeholder="Programmgruppen                                                                       Bitte ein Programm auswählen"
+             filterPlaceholderText="Suchen..." [rows]="15"
+            [width]="400" [data]="this.ST_PROGRAMM_AA_IDX_NAM_KEY_TEX" [touchUi]="false"   >
+
+          </mbsc-select>
+          <!-- <select
+            [(ngModel)]="ST_PROGRAMM_A_IDX_NAM_KEY_TEX"
+            (ngModelChange)="set_HauptTabelle01()"
+            title="{{ 'ABFRAGE_AUSWAEHLEN' | translate }}"
+            id="auswertungSelect"
+            class="selectpicker form-control auswertung-select-kundenansicht"
+            data-live-search="true"
+            data-container="body"
+          >
+            <option
+              *ngFor="
+                let programmST of ST_PROGRAMM_AA_IDX_NAM_KEY_TEX;
+                let i = index
+              "
+              [ngValue]="programmST"
+            >
+              {{ programmST.text + " (" + programmST.value + ")" }}
+            </option>
+          </select> -->
+
+         <!--  <img class="img-header-logo-lang" src="./assets/img/bauer_software_logo.jpg"/>  -->
+
+          <div style="float:right" *ngIf="ST_PROGRAMM_A_IDX_NAM_KEY_TEX && this.DEBUG"> <span> {{
+              ST_PROGRAMM_A_IDX_NAM_KEY_TEX.idi + " "+ ST_PROGRAMM_A_IDX_NAM_KEY_TEX.value }}</span> </div>
+
+          <!-- <div  style="float:right"  *ngIf="ST_PROGRAMM_A_IDX_NAM_KEY_TEX"   ></div> -->
+        </div>
+
+        <div class="dropdown margin-left-right-10">
+          <button
+            *ngIf="this.selectedProgramValue != null  && this.properties_berechtigung.charAt(this.BERECH_NEU) != '0'"
+            (click)="neu_HauptDialog_offen()" class="btn btn-primary btn-air" style="margin-right: 10px">
+            {{ "NEUANLAGE" | translate }}
+          </button>
+          <div *ngIf="this.haupttabelle_istLoeKz" style="display: inline-block">
+            <button class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+              {{ getHaupttabelleAktiveSelektion(this.haupt_tabelle_aktion, null) }}
+            </button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" (click)="changeView('standard')">{{
+                "AKTIVE_EINTRAEGE" | translate
+                }}</a>
+
+              <a class="dropdown-item" (click)="changeView('loekz')">{{
+                "GELOESCHTE_EINTRAEGE" | translate
+                }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ag-grid-angular [class.disable_bereich]="ST_PROGRAMM_A_IDX_NAM_KEY_TEX == null" #haupttabelleGrid
+        id="stammdaten_haupt_tabelle" class="ag-theme-balham auswertung-aggrid-kundenansicht" [animateRows]="true"
+        (sortChanged)="hauptabelle_sortChanged($event)" [excelStyles]="excelStyles"
+        [localeText]="globalService.tabelle_localeText" [enableCellTextSelection]="true"
+        [defaultColDef]="haupttabelle_defaultColDef" [rowGroupPanelShow]="rowGroupPanelShow"
+        [paginationAutoPageSize]="true" [suppressScrollOnNewData]="true" [getRowId]="getRowId"
+        [rowData]="haupttabelle_rowData" [getContextMenuItems]="haupttabelle_contextMenuItems"
+        [columnTypes]="haupttabelle_columnTypes" [columnDefs]="haupttabelle_columnDefs"
+        [rowClassRules]="haupttabelle_rowClassRules" [rowData]="haupttabelle_rowData"
+        [columnDefs]="haupttabelle_columnDefs" [rowSelection]="haupttabelle_rowSelection"
+        (gridReady)="haupttabelle_onGridReady()" (bodyScrollEnd)="bodyScrollEnd_($event)"
+        (selectionChanged)="haupttabelle_onSelectionChanged(haupttabelleGrid)"></ag-grid-angular>
+    </div>
+  </div>
+</div>
+
+<ng-container *ngFor="let dialog of dialog_array">
+  <!-- <div> {{  setInfo(dialog, dialog.key_display, dialog.tabs[0].content) }}</div> -->
+
+  <div [id]="dialog.winbox_id" class="dialog-fahrzeugdaten">
+    <div id="vsb-dialog-header">
+      <h3 class="vsb-dialog-header-text" >
+        {{ dialog.title }} 
+        <span style="text-transform: lowercase">
+          {{ dialog.aktion | translate }}</span>
+
+          <span *ngIf="dialog.tabs.length < 2"   style="color: #063970; margin-right: 20px;  margin-top: 0.8em;  font-size: small;  float:right">{{ setInfo(dialog) }}</span>
+      </h3>
+
+      
+     
+
+      <!-- <div style="font-size: 20px;"  class="vsb-dialog-header-text">&nbsp;
+            <button (click)="this.setDialogSimple(dialog, dialog.tabs[0], null)" style="float:right"       class="btn btn-sm btn-secondary btn-info"> NEU </button>
+        </div> -->
+
+      <div *ngIf="dialog.tabs.length > 1" class="ibox" style="background: #efeff4 !important">
+        <div class="ibox-head flex-row-reverse">
+          <div class="ibox-title" style="font-weight: 700; color: #063970;">{{ setInfo(dialog) }}</div>
+          <ul class="nav nav-pills nav-pills-rounded nav-pills-air"
+            style="overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap"> <!--  *ngIf="tab.istdisplay" -->
+            <li *ngFor="let tab of dialog.tabs; let i = index" class="nav-item">
+              <a (click)="
+                  tab.isClicked =dialog.aktion != 'ANZEIGEN' ||
+                    dialog.aktion != 'NEU';
+                  ladeTabContent(dialog, tab)
+                " class="nav-link" style="white-space: nowrap" [class.content-deaktivieren]="dialog.aktion == 'NEU'"
+                [class.active]="i == 0" href="#{{ tab.id }}" data-toggle="tab">{{ tab.name | translate }}</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!--     dialog.aktion == 'ANZEIGEN' || -->
+    <div class="tab-content">
+
+      <div *ngFor="let tab of dialog.tabs; let i = index" [class.active]="i == 0"
+        [class.top-mit-tabs]="dialog.tabs.length > 1" [class.top-ohne-tabs]="dialog.tabs.length <= 1" [id]="tab.id"
+        class="vsb-dialog-content tab-pane fade show">
+        <mbsc-form [options]="dialog_form_options" class="adressen-content">
+          <form validate #templateForm="ngForm">
+            <div class="ibox" style="background: none !important; box-shadow: none !important">
+              <div class="ibox-body"><span *ngIf="this.DEBUG">{{tab.tabelle_id}} </span>
+                <div *ngIf="tab.aktion != 'NEU' && tab.type != 'dialog'" style="display: inline-block; width: 100%">
+                  <!-- <button
+                    (click)="
+                      this.setDialogSimple(
+                        dialog,
+                        tab,
+                        'CODE: SET_BITTE_MEIN_CALLBACK'
+                      )
+                    "
+                    style="float: right"
+                    class="btn btn-sm btn-primary btn-rounded mr-3"
+                  >
+                    {{ "NEUANLAGE" | translate }}
+                  </button>
+                  sdfsfd sfs fsdf
+               //   this.setTabGridContent(dialog, tab); -->
+
+                  <div class="dropdown margin-left-right-10" style="float: right">
+
+                    <button *ngIf="tab && tab.berechtigung && tab.berechtigung.charAt(this.BERECH_NEU)=='1'"
+                      [class.content-deaktivieren]="dialog.aktion == 'ANZEIGEN'" (click)="
+                    dialog.aktion != 'ANZEIGEN';
+                      this.setDialogSimple(
+                        dialog,
+                        tab,
+                        'CODE: SET_BITTE_MEIN_CALLBACK'
+                      )
+                    " class="btn btn-sm btn-primary btn-rounded mr-3">
+                      {{ "NEUANLAGE" | translate }}
+
+                    </button>
+
+                    <ng-container *ngIf="tab.istLoeKz">
+
+                      <button class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+                        {{ getHaupttabelleAktiveSelektion(tab.geloeschte ? "loekz" : "standard", tab )}}
+                      </button>
+                      <div class="dropdown-menu">
+                        <a class="dropdown-item" (click)=" setTabGridContent(dialog,tab, false)">{{
+                          "AKTIVE_EINTRAEGE" | translate
+                          }}</a>
+
+                        <a class="dropdown-item" (click)=" setTabGridContent(dialog,tab, true)">{{
+                          "GELOESCHTE_EINTRAEGE" | translate
+                          }}</a>
+                      </div>
+
+                    </ng-container>
+                  </div>
+                </div>
+
+
+                <div>
+                  <div *ngIf="tab.type == 'dialog'" class="dialog-view mbsc-grid">
+                    <div class="mbsc-row mbsc-justify-content-center">
+                      <div *ngFor="
+                          let spalte of [].constructor(tab.anzahl_spalten);
+                          let i = index
+                        " style="padding: 0" [ngClass]="getSpalteClass(tab.anzahl_spalten)">
+                        <mbsc-form-group inset style="margin: 0px">
+                          <div class="mbsc-grid">
+                            <div *ngFor="let gruppe of getSpalte(tab, i + 1)"
+                              class="mbsc-row mbsc-justify-content-center" style="margin: 0px !important">
+                              <mbsc-form-group *ngIf="gruppe.gruppen_visible" inset style="
+                                  min-width: 100% !important;
+                                  margin-top: 3px !important;
+                                  margin-bottom: 15px !important;
+                                ">
+                                <mbsc-form-group-title style="font-size: 13px !important">
+                                  &nbsp;
+                                  <ng-container *ngIf="gruppe.gruppen_bezeichnung_sichtbar">
+                                    {{ gruppe.gruppen_name | translate }}
+                                  </ng-container>
+                                </mbsc-form-group-title>
+                                <ng-container *ngFor="
+                                    let feld of gruppe.felder;
+                                    let i = index
+                                  ">
+                                  <mbsc-input [required]="feld.required" class="dialog-input-feld" #feldInput="ngModel"
+                                    [error]="
+                                      feldInput.invalid && tab.form_submitted
+                                    " [errorMessage]="
+                                      getErrorMessage(feld, templateForm)
+                                    " *ngIf="
+                                      feld.visible &&
+                                      feld.typ == 'S' &&
+                                      !feld.data_list_exist?.startsWith('F4')
+                                    " (ngModelChange)="feld_init(feld)" [(ngModel)]="feld.value
+                                    " (contextmenu)="
+                                    rechteClickInput($event, feld
+                                    )"
+
+                                    [disabled]="dialog.aktion !== 'KOPIEREN'" [class.disable_label]="dialog.aktion !== 'KOPIEREN'"
+                                    [name]="feld.felder" (input)="checkInputField($event, feld)"
+                                    [maxlength]="feld.length" placeholder="{{ feld.felder | translate }}"
+                                    style="min-width: 100% !important" title="{{feld.felder | translate }} ({{feld.felder}})" > <label> <i *ngIf="dialog.aktion !== 'KOPIEREN'"
+                                        class="fa fa-lock" style="margin-right: 8px; color: #616161 !important"
+                                        aria-hidden="true"></i>{{ feld.felder | translate }}</label>
+                                  </mbsc-input>
+
+
+                      
+                                  <mbsc-textarea [required]="feld.required" class="dialog-input-feld" #feldInput="ngModel"
+                                  [error]="
+                                    feldInput.invalid && tab.form_submitted
+                                  " [errorMessage]="
+                                    getErrorMessage(feld, templateForm)
+                                  " *ngIf="
+                                    feld.visible &&
+                                    feld.typ == 'A' &&
+                                    !feld.data_list_exist?.startsWith('F4')
+                                  " (ngModelChange)="feld_init(feld)" [(ngModel)]="feld.value"
+                                  [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                  [name]="feld.felder" (input)="checkInputField($event, feld)"
+                                  [maxlength]="feld.length" placeholder="{{ feld.felder | translate }}"
+                                  style="min-width: 100% !important"> <label> <i *ngIf="feld.disabled"
+                                      class="fa fa-lock" style="margin-right: 8px; color: #616161 !important"
+                                      aria-hidden="true"></i>{{ feld.felder | translate }}</label>
+                                </mbsc-textarea>
+
+
+
+                                  <mbsc-input type="number" [required]="feld.required" class="dialog-input-feld"
+                                    #feldInput="ngModel" [error]="feldInput.invalid && tab.form_submitted"
+                                    [errorMessage]="
+                                      getErrorMessage(feld, templateForm)
+                                    " *ngIf="
+                                      feld.visible &&
+                                      (feld.typ == 'I' || feld.typ == 'O') &&
+                                      !feld.data_list_exist?.startsWith('F4')
+                                    " (ngModelChange)="feld_init(feld)"  [maxlength]="feld.length" [min]="0" [max]="getNummberMax(feld.length)"
+                                    (change)="checkFelderPlausi(feld, tab, tab.aktion)" 
+                                    [(ngModel)]="feld.value" [disabled]="feld.disabled"
+                                    [class.disable_label]="feld.disabled" [name]="feld.felder"
+                                    placeholder="{{ feld.felder | translate }}" style="min-width: 500px" title="{{feld.felder | translate }} ({{feld.felder}})"> <label> <i
+                                        *ngIf="feld.disabled" class="fa fa-lock"
+                                        style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>
+                                      {{ feld.felder | translate }}</label>
+                                  </mbsc-input>
+
+                                  <!--  [max]="feld.length" work nur mit Hilfe Funktion
+   [minlength]="1"
+
+
+  [multiline]="3"
+        [height]="50"
+ -->
+
+
+
+                                  <mbsc-select #selectElement #feldSelect="ngModel" class="dialog-select-feld" filterPlaceholderText="Suchen..."
+                                    [required]="feld.required" [name]="feld.felder" [error]="
+                                     feldSelect.invalid && tab.form_submitted
+                                   " [errorMessage]="
+                                     getErrorMessage(feld, templateForm)
+                                   " *ngIf="
+                                     feld.visible &&
+                                     feld.data_list_exist?.startsWith('F4')
+                                   " [filter]="true" [data]="feld.data_list" [(ngModel)]="feld.value" display="bubble" [maxWidth]="580" [height]="24"
+                                    [disabled]="feld.disabled" [class.disable_label]="feld.disabled" [buttons]="['clear']" (onClear)="
+                                     onClearSelect(selectElement, feld, tab)
+                                   " [touchUi]="false" (onInit)="
+                                     this.execute_f4_function_init(
+                                       $event.filterText,
+                                       feld.felder,
+                                       'list_f4',
+                                       feld,
+                                       tab
+                                     )
+                                   " (onClose)="
+                                   this.execute_f4_function_init(
+                                     $event.filterText,
+                                     feld.felder,
+                                     'list_f4',
+                                     feld,
+                                     tab
+                                   )" (change)="
+                                     this.execute_f4_onChange(feld, tab)
+                                   " (onSet)="checkFelderPlausi(feld, tab, tab.aktion)" 
+                                   (onMarkupReady)="
+                                     selectMarkupReady(
+                                       selectElement,
+                                       $event,
+                                       feld,
+                                       dialog,
+                                       tab
+                                     )
+                                   " (onShow)="
+                                     execute_f4_function(
+                                       $event,
+                                       feld.felder,
+                                       'list_f4',
+                                       feld,
+                                       tab
+                                     )
+                                   " (onFilter)="
+                                     execute_f4_function(
+                                       $event,
+                                       feld.felder,
+                                       'list_f4',
+                                       feld,
+                                       tab
+                                     )
+                                     " (contextmenu)="
+                                     rechteClickSelect($event, feld
+                                     )
+
+                                   " label="Remote data" placeholder="{{
+                                     'BITTE_WÄHLEN_SIE...' | translate
+                                   }}" style="min-width: 100% !important" title="{{feld.felder | translate }} ({{feld.felder}})">
+                                    <label> <i *ngIf="feld.disabled" class="fa fa-lock" style="margin-right: 8px; color: #616161 !important"
+                                        aria-hidden="true"></i>{{
+                                      feld.felder | translate }}</label>
+                                  
+                                  </mbsc-select>
+
+
+                                  <!--                                   <mbsc-select [options]="mbsc_select_multiselect_options" *ngIf="
+                                  feld.visible &&
+                                  feld.data_list_exist == 'F4_MULT_SELECT'
+                                 " #selectElement #feldSelect="ngModel" class="dialog-select-feld"
+                                    filterPlaceholderText="Suchen..." [required]="feld.required" [name]="feld.felder"
+                                    [error]="
+                                      feldSelect.invalid && tab.form_submitted
+                                    " [errorMessage]="
+                                      getErrorMessage(feld, templateForm)
+                                    " [filter]="false" [data]="feld.data_list" [(ngModel)]="feld.value"
+                                    display="bubble" [maxWidth]="580" [height]="24" [disabled]="feld.disabled"
+                                    [class.disable_label]="feld.disabled" [buttons]="['clear']" (onClear)="
+                                      onClearSelect(selectElement, feld, tab)
+                                    " [touchUi]="false" (onInit)="
+                                      this.execute_f4_function_init(
+                                        $event.filterText,
+                                        feld.felder,
+                                        'list_f4',
+                                        feld,
+                                        tab
+                                      )
+                                    " (onClose)="
+                                    this.execute_f4_function_init(
+                                      $event.filterText,
+                                      feld.felder,
+                                      'list_f4',
+                                      feld,
+                                      tab
+                                    )" (change)="
+                                      this.execute_f4_onChange(feld, tab)
+                                    " (onSet)="checkFelderPlausi(feld, tab)" (onMarkupReady)="
+                                      selectMarkupReady(
+                                        selectElement,
+                                        $event,
+                                        feld,
+                                        dialog,
+                                        tab
+                                      )
+                                    " (onShow)="
+                                      execute_f4_function(
+                                        $event,
+                                        feld.felder,
+                                        'list_f4',
+                                        feld,
+                                        tab
+                                      )
+                                    " (onFilter)="
+                                      execute_f4_function(
+                                        $event,
+                                        feld.felder,
+                                        'list_f4',
+                                        feld,
+                                        tab
+                                      )
+                                    " label="Remote data" placeholder="{{
+                                      'BITTE_WÄHLEN_SIE...' | translate
+                                    }}" style="min-width: 100% !important">
+                                    <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                        style="margin-right: 8px; color: #616161 !important" aria-hidden="true"></i>{{
+                                      feld.felder | translate }}</label>
+
+                                  </mbsc-select> -->
+
+                                  <mbsc-switch *ngIf="feld.visible && feld.typ == 'B'" label="Primary" color="primary"
+                                    [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                    [(ngModel)]="feld.value" [name]="feld.felder" (onInit)="feld_init(feld)"
+                                    style="min-width: 100% !important"  title="{{feld.felder | translate }} ({{feld.felder}})"> <label> <i *ngIf="feld.disabled"
+                                        class="fa fa-lock" style="margin-right: 8px; color: #616161 !important"
+                                        aria-hidden="true" ></i>{{ feld.felder | translate }} </label>
+                                  </mbsc-switch>
+
+                                  <!--
+                                  <mbsc-datetime
+                                    class="dialog-input-feld"
+                                    *ngIf="
+                                      (feld.typ == 'D' || feld.typ == 'P'  ) &&
+                                      feld.visible &&
+                                      feld.data_list_exist === ''
+                                    "
+                                    [disabled]="feld.disabled"
+                                    [class.disable_label]="feld.disabled"
+                                    style="min-width: 100% !important"
+                                    display="center"
+                                    [(ngModel)]="feld.neuValueTS"
+                                    [name]="feld.felder"
+                                    (onInit)="toDateTime(feld, tab)"
+                                    (onSet)="setDateTime(feld, tab)"
+                                    placeholder="{{ feld.felder | translate }}"
+                                    >{{
+                                      feld.felder | translate
+                                    }}</mbsc-datetime
+                                  >
+                                  <mbsc-date
+                                    class="dialog-input-feld"
+                                    *ngIf="
+                                      feld.data_list_exist == 'D' &&
+                                      feld.visible
+                                    "
+                                    [disabled]="feld.disabled"
+                                    [class.disable_label]="feld.disabled"
+                                    style="min-width: 100% !important"
+                                    display="center"
+                                    [(ngModel)]="feld.neuValueTS"
+                                    [name]="feld.felder"
+                                    (onInit)="toDateTime(feld, tab)"
+                                    (onSet)="setDateTime(feld, tab)"
+                                    placeholder="{{ feld.felder | translate }}"
+                                    theme="ios"
+                                  >
+                                    {{ feld.felder | translate }}</mbsc-date
+                                  >
+-->
+
+                                  <mbsc-calendar [controls]="['calendar', 'time']" class="dialog-input-feld" *ngIf="
+                                    (feld.typ == 'D' || feld.typ == 'P'  ) &&
+                                    feld.visible &&
+                                    feld.data_list_exist === ''
+                                  " [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                    style="min-width: 100% !important" [(ngModel)]="feld.neuValueTS"
+                                    [name]="feld.felder" display="bubble" (onInit)="toDateTime(feld, tab)"
+                                    (onSet)="setDateTime(feld, tab)" placeholder="{{ feld.felder | translate }}">
+                                    <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                        style="margin-right: 8px; color: #616161 !important" aria-hidden="true" title="{{feld.felder | translate }} ({{feld.felder}})"></i>{{
+                                      feld.felder | translate }} </label>
+                                  </mbsc-calendar>
+
+                                  <mbsc-calendar [controls]="['calendar']" nowText="{{'HEUTE' | translate }}"  [buttons]="['cancel' ,'now', 'set']"
+                                  class="dialog-input-feld" *ngIf="
+                                    feld.data_list_exist == 'D' &&
+                                    feld.visible
+                                  " [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
+                                    style="min-width: 100% !important" [(ngModel)]="feld.neuValueTS"
+                                    [name]="feld.felder" display="bubble" (onInit)="toDateTime(feld, tab)"
+                                    (onSet)="setDateTime(feld, tab)" placeholder="{{ feld.felder | translate }}"
+                                    theme="ios"  title="{{feld.felder | translate }} ({{feld.felder}})">
+                                    <label> <i *ngIf="feld.disabled" class="fa fa-lock"
+                                        style="margin-right: 8px; color: #616161 !important" aria-hidden="true"    ></i>{{
+                                      feld.felder | translate }} </label>
+                               
+                                    </mbsc-calendar>
+                           
+
+                                </ng-container>
+                              </mbsc-form-group>
+                            </div>
+                          </div>
+                        </mbsc-form-group>
+                      </div> 
+                    </div>
+                  </div>
+               
+                  <div *ngIf="
+                      tab.type == 'tabelle' &&
+                      dialog.hatZweiOderMehrTabs &&
+                      tab.isClicked
+                    " class="table-view">
+                    <ag-grid-angular #tabGrid (gridReady)="onGridReady_tabGrid(dialog, tab, tabGrid)"
+                      (sortChanged)="tabGrid_sortChanged(dialog, tab, tabGrid)" id="tabelle_{{ tab.tabelle_id }}"
+                      class="ag-theme-balham auswertung-aggrid-kundenansicht" [excelStyles]="excelStyles"
+                      [suppressScrollOnNewData]="true" [animateRows]="true" [localeText]="tabGrid_localeText"
+                      [enableCellTextSelection]="true" [defaultColDef]="haupttabelle_defaultColDef"
+                      [paginationAutoPageSize]="true" [columnTypes]="haupttabelle_columnTypes" [getRowId]="tab.getRowId"
+                      [getContextMenuItems]="tab.contextMenuItems" [rowClassRules]="haupttabelle_rowClassRules"
+                      [rowData]="tab.rowData" [columnDefs]="tab.columnDefs" [rowSelection]="tab.rowSelection"
+                      (selectionChanged)="
+                        haupttabelle_onSelectionChanged(tabGrid)
+                      "></ag-grid-angular>
+                  </div>
+
+                  <!-- <div *ngIf="tab.type == 'integrierterDialog' " class="table-view">
+
+                <div>miguel</div>
+                   </div> -->
+                </div>
+              </div>
+            </div>
+
+            <div class="vsb-dialog-footer">
+              <div class="vsb-dialog-footer-wrapper">
+                <button type="submit" *ngIf="tab.aktion != 'ANZEIGEN'" (click)="
+                    aktionAufServer(dialog, tab, templateForm, tab.tabGrid)
+                  " class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air {{
+                    getWinboxColor(
+                      tab.geloeschte,
+                      dialog.hatZweiOderMehrTabs
+                    )
+                  }}">
+                  <ng-container *ngIf="dialog.isReaktivieren">
+                    {{ 'REAKTIVIEREN' | translate }}
+                  </ng-container>
+                  <ng-container *ngIf="!dialog.isReaktivieren">
+                    {{ tab.aktion | translate }}
+                  </ng-container>
+
+
+                </button>
+              </div>
+ 
+            </div>
+
+          </form>
+        </mbsc-form>
+      </div>
+
+    </div>
+
+ 
+
+ 
+  
+  </div>
+
+</ng-container>

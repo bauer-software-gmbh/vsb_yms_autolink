@@ -1,0 +1,251 @@
+<div class="page-content fade-in-up">
+<div class="row">
+  <div class="col-lg-12 mb-3">
+    <div class="flexbox mb-2">
+      <div class="flexbox">
+        <span class="mr-4 static-badge badge-primary"><i class="fa fa-table"></i></span>
+
+        <div style="margin-right: 30px">
+          <h5 class="font-strong"> {{
+            "PLAETZE_VERWALTEN"
+            | translate
+            }}</h5>
+
+          <div class="text-light">
+            {{
+            "HIER_KOENNEN_SIE_IHRE_PLAETZE_VERWALTEN"
+            | translate
+            }}
+          </div>
+        </div>
+        <button [disabled]="refresh_button_disable" class="btn btn-secondary btn-fix" (click)="refreshHaupttabelle()">
+          <span class="btn-icon"><i class="la la-refresh"></i>{{ "AKTUALISIEREN" | translate }}
+          </span>
+        </button>
+
+        <div class="dropdown margin-left-right-10">
+          <button 
+            class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">
+            {{ "ALS_EXCEL_EXPORTIEREN" | translate }}
+          </button>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" (click)="onExcelExport(false)">{{
+              "ALLE_ZONEN" | translate
+              }}</a>
+            <a [class.content-deaktivieren]="haupttabelle_selectedRow == null" (click)="onExcelExport(true)"
+              class="dropdown-item">{{ "AUSGEWAEHLTE_ZONEN" | translate }}</a>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-fix" (click)="getZonePopupData(null, null)">
+          <span class="btn-icon"><i class="fa fa-plus"></i>{{ "ZONE_ANLEGEN" | translate }}
+          </span>
+        </button>
+      </div>
+
+    </div>
+
+    <ag-grid-angular #haupttabelleGrid id="haupt_tabelle"
+    [suppressAggFuncInHeader]="true"
+      class="aggrid-haupttabelle ag-theme-balham cis-aggrid-style" style="height: 650px" 
+      [localeText]="globalService.tabelle_localeText" [suppressScrollOnNewData]="true" [enableCellChangeFlash]="true"
+      [rowClassRules]="haupttabelle_rowClassRules" [enableCellTextSelection]="true" [animateRows]="true"
+      [defaultColDef]="haupttabelle_defaultColDef"
+      [columnTypes]="haupttabelle_columnTypes" [allowContextMenuWithControlKey]="true"
+      [getContextMenuItems]="haupttabelle_contextMenuItems" [paginationAutoPageSize]="true" 
+      [getRowId]="getRowId" [rowData]="haupttabelle_rowData" [columnDefs]="haupttabelle_columnDefs"
+      [rowSelection]="haupttabelle_rowSelection"   (selectionChanged)="onSelectionChanged()">
+    
+    </ag-grid-angular>
+  </div>
+</div>
+</div>
+
+<div style="display: none">
+  <ng-container *ngFor="let addzone of addzone_array">
+    <div [id]="addzone.winbox_id">
+
+  <ng-container *ngIf="addzone.zone_obj.selected_reihe == null">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+          <ng-container *ngIf="addzone.modus == 'NEW'">
+            {{ "ZONE_HINZUFUEGEN" | translate }}
+
+          </ng-container>
+          <ng-container *ngIf="addzone.modus == 'EDIT'">
+            {{ "ZONE_BEARBEITEN" | translate }} ({{addzone.zone_obj.zone}})
+          </ng-container>
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+          
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-input [disabled]="addzone.modus == 'EDIT'" 
+                         class="vsb-box-input-primary"
+                         #inputZone 
+                         (input)="inputZone.value=$event.target.value.toUpperCase()"
+                        [(ngModel)]="addzone.zone_obj.zone">
+                        {{ "ZONE" | translate }}
+                      </mbsc-input>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-4 mbsc-col-12">
+                      <mbsc-input
+                     [(ngModel)]="addzone.zone_obj.von_reihe">
+                     {{ "VON_REIHE" | translate }}
+                   </mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-4 mbsc-col-12">
+                      <mbsc-input
+                      [(ngModel)]="addzone.zone_obj.bis_reihe">
+                      {{ "BIS_REIHE" | translate }}
+                    </mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-4 mbsc-col-12">
+                      <mbsc-input
+                      [(ngModel)]="addzone.zone_obj.anzahl_plaetze">
+                      {{ "ANZAHL_PLAETZE_PRO_REIHE" | translate }}
+                    </mbsc-input>
+                    </div>
+                  </div>
+
+                  <div *ngIf="addzone.modus == 'EDIT'" class="text-light">Info: Es werden nur gesperrte Reihen berücksichtigt</div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-4 mbsc-col-12">
+                      <mbsc-select [touchUi]="false" display="bubble"
+                     [(ngModel)]="addzone.zone_obj.lagerungstyp" [data]="addzone.lagerungstypen_list">
+                     {{ "LAGERUNGSTYP" | translate }}
+                   </mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-4 mbsc-col-12">
+                      <mbsc-select [touchUi]="false" display="bubble"
+                      [(ngModel)]="addzone.zone_obj.platztyp" [data]="addzone.platztypen_list">
+                      {{ "PLATZTYP" | translate }}
+                    </mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-4 mbsc-col-12">
+                    <!--  <mbsc-select [touchUi]="false"
+                      [(ngModel)]="addzone.zone_obj.platzstatus" [data]="addzone.platzstatus_list">
+                      {{ "PLATZSTATUS" | translate }}
+                    </mbsc-select>-->
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-input 
+                        [(ngModel)]="addzone.zone_obj.auslastung_warnwert">
+                        {{ "WARNEN_AB_AUSLASTUNG" | translate }}
+                      </mbsc-input>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="
+          checkIfZoneSpeichernButtonDisabled(addzone.zone_obj)"
+          (click)="speichereVerwaltenZoneDialog(addzone, addzone.modus)" class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+            <ng-container *ngIf="addzone.modus == 'NEW'">
+              {{ "ZONE_HINZUFUEGEN" | translate }}
+            </ng-container>
+            <ng-container *ngIf="addzone.modus == 'EDIT'">
+              {{ "ZONE_SPEICHERN" | translate }}
+            </ng-container>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+
+    <ng-container *ngIf="addzone.zone_obj.selected_reihe != null">
+      <div id="vsb-dialog-header">
+        <h3 class="vsb-dialog-header-text">
+            {{ "REIHE_BEARBEITEN" | translate }}
+        </h3>
+      </div>
+      <div class="vsb-dialog-content top-ohne-tabs">
+        <mbsc-form [options]="multi">
+          <div class="mbsc-grid mbsc-grid-fixed">
+            <mbsc-form-group>
+              <div class="mbsc-row mbsc-justify-content-center">
+          
+                <div class="mbsc-col-md-10 mbsc-col-xl-10 mbsc-form-grid">
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-input [disabled]="addzone.modus == 'EDIT'" 
+                         class="vsb-box-input-primary"
+                         #inputZone 
+                         (input)="inputZone.value=$event.target.value.toUpperCase()"
+                        [(ngModel)]="addzone.zone_obj.zone">
+                        {{ "ZONE" | translate }}
+                      </mbsc-input>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-input disabled
+                     [(ngModel)]="addzone.zone_obj.selected_reihe">
+                     {{ "REIHE" | translate }}
+                   </mbsc-input>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-input
+                      [(ngModel)]="addzone.zone_obj.anzahl_plaetze">
+                      {{ "ANZAHL_PLAETZE_PRO_REIHE" | translate }}
+                    </mbsc-input>
+                    </div>
+                  </div>
+
+                  <div class="mbsc-row">
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select disabled [touchUi]="false" display="bubble"
+                     [(ngModel)]="addzone.zone_obj.lagerungstyp" [data]="addzone.lagerungstypen_list">
+                     {{ "LAGERUNGSTYP" | translate }}
+                   </mbsc-select>
+                    </div>
+                    <div class="mbsc-col-md-6 mbsc-col-12">
+                      <mbsc-select disabled [touchUi]="false" display="bubble"
+                      [(ngModel)]="addzone.zone_obj.platztyp" [data]="addzone.platztypen_list">
+                      {{ "PLATZTYP" | translate }}
+                    </mbsc-select>
+                    </div>
+          
+                  </div>
+
+                </div>
+
+              </div>
+            </mbsc-form-group>
+          </div>
+        </mbsc-form>
+      </div>
+      <div class="vsb-dialog-footer">
+        <div class="vsb-dialog-footer-wrapper">
+          <button [disabled]="
+          checkIfZoneSpeichernButtonDisabled(addzone.zone_obj)"
+          (click)="speichereVerwaltenReiheDialog(addzone, addzone.modus)" class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+          {{ "REIHE_SPEICHERN" | translate }}
+          </button>
+        </div>
+      </div>
+    </ng-container>
+    </div>
+  </ng-container>
+  </div>

@@ -1,0 +1,71 @@
+<div class="overlay login-background-image"></div>
+<div class="cover cover-position"></div>
+<div class="ibox login-content">
+    <div class="text-center">
+        <span class="auth-head-icon"><i class="la la-user"></i></span>
+    </div>
+
+    <form [formGroup]="login_form" class="ibox-body cis-ibox-login-style" (ngSubmit)="login()">
+   
+        <h4 class="font-strong text-center mb-5"><span style="color: #f75a5f">Y</span>ard<span style="color: #f75a5f">M</span>anagement<span style="color: #f75a5f">S</span>ystem</h4>
+
+        <div style="display: inline-block; width: 100%; text-align: center;"><img class="" src="./assets/img/bauer_software_logo.svg" style="width: 150px"></div>
+   
+        <div class="form-group mb-4 cis-padding-top25">
+            <input maxlength="10" formControlName="input_name" type="text" class="form-control form-control-line" type="text" placeholder="Username">
+        </div>
+        <div class="form-group mb-4">
+            <input maxlength="15" formControlName="input_pass" autocomplete="password" type="password" class="has-error form-control form-control-line" placeholder="Passwort">
+        </div>
+
+        <div class="text-center mb-4">
+            <button class="btn btn-dark btn-rounded btn-block" [disabled]="!login_form.valid" type="submit">LOGIN</button>
+      
+   
+        </div>
+    </form>
+
+<alert></alert>
+
+
+<div class="modal fade" id="passwort_change" aria-labelledby="passwort_change_dialog" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <form class="modal-content" [formGroup]="passwort_change_form"  (ngSubmit)="changePasswort()">
+            <div class="modal-header p-4">
+                <h5 class="modal-title">{{ 'IHR_ERSTER_LOGIN_BITTE_ÄNDERN_SIE_ZUNÄCHST_IHR_PASSWORT'| translate }}</h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body p-2">
+                <div class="form-group mb-2">
+<!--                    <label class="text-muted mb-4">Bitte legen Sie hier individuelles Passwort fest </label> -->
+             
+                    <div class="form-horizontal">
+                        <div class="ibox-body">
+                    
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">{{ 'NEUES_PASSWORT'| translate }}</label>
+                                <input class="form-control" autocomplete="off"  formControlName="passwort_neu"  maxlength="15" type="password" placeholder="{{ 'NEUES_PASSWORT'| translate }}">
+                            </div>
+                            
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">{{ 'PASSWORT_WIEDERHOLEN'| translate }}</label>
+                                <input class="form-control" autocomplete="off" formControlName="passwort_wiederholung"  maxlength="15"  type="password" placeholder="{{ 'PASSWORT_WIEDERHOLEN'| translate }}">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-start bg-primary-50">
+               <button class="btn btn-primary btn-rounded mr-3"  [disabled]="passwort_change_form.valid == false || checkSamePasswort() == false" type="submit">{{ 'ÜBERNEHMEN'| translate }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+</div>
+

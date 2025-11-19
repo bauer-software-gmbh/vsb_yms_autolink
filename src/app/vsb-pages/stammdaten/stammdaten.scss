@@ -1,0 +1,18 @@
+::ng-deep .auswert-konfigurator-listview .mbsc-ios .mbsc-lv {
+  background: #fff !important;
+}
+
+.disable_bereich
+{
+  pointer-events: none;
+  opacity: 0.3;
+}
+
+::ng-deep  .mbsc-sel-filter-cont .add-btn {
+  position: absolute;
+  top: 50%;
+  right: 3em;
+  margin: 0;
+  transform: translateY(-50%);
+  font-size: .75em;
+}

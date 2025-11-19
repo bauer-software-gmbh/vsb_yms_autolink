@@ -1,0 +1,70 @@
+<div class="page-content fade-in-up">
+    <div class="flexbox-b mb-3">
+        <span class="mr-4 static-badge badge-primary"><i class="fa fa-bar-chart"></i></span>
+        <div>
+            <h5 class="font-strong">{{'AUSWERTUNG_KUNDENANSICHT' | translate}}</h5>
+            <div class="text-light">{{'AUSWERTUNG_KUNDENANSICHT_HEADER' | translate }}</div>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-lg-12 mb-3">
+
+            <div class="flexbox mb-2">
+                <div class="flexbox">
+
+                    <button [disabled]="refresh_button_disable" class="btn btn-secondary btn-fix min-width-150"
+                        (click)="refreshHaupttabelle()">
+                        <span class="btn-icon"><i class="la la-refresh"></i>{{ 'AKTUALISIEREN' | translate }} </span>
+                    </button>
+                    <div class="dropdown margin-left-right-10">
+                        <!-- <button *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(0) == 1" -->
+                        <button class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">{{
+                            'ALS_EXCEL_EXPORTIEREN'| translate }}</button>
+                        <div class="dropdown-menu">
+                            <a class="dropdown-item" (click)="onExcelExport(false)">{{ 'ALLE_FAHRZEUGE'| translate
+                                }}</a>
+                            <!--   <a [class.content-deaktivieren]="haupttabelle_selectedRow == null"
+                                (click)="onExcelExport(true)"
+                                class="dropdown-item">{{ 'AUSGEWAEHLTE_FAHRZEUGE'| translate }}</a>
+                        -->
+                        </div>
+                    </div>
+
+                    <div style="margin-right: 10px">
+                        <button (click)="toggleFloatingFilter()" class="btn btn-secondary btn-icon-only btn-air"
+                            [class.btn-primary]="this.haupttabelle_defaultColDef.floatingFilter == true"><i
+                                class="la la-filter"></i></button>
+                    </div>
+
+                    <select [(ngModel)]="selectedAuswertung" (ngModelChange)="auswertungSelected()"
+                        title="{{'ABFRAGE_AUSWAEHLEN' | translate }}" id="auswertungSelect"
+                        class="selectpicker form-control auswertung-select-kundenansicht" data-live-search="true"
+                        data-container="body">
+                        <option *ngFor="let auswertung of auswertungen_list" [ngValue]="auswertung">{{auswertung}}
+                        </option>
+                    </select>
+
+
+                </div>
+                <!--
+
+                <h5 class="font-strong margin-right-5"> - <!-- {{haupttabelle_anzahl_auftraege}}
+                    {{ 'FAHRZEUGE' | translate }}</h5>
+                -->
+            </div>
+            <ag-grid-angular [class.disable_bereich]="selectedAuswertung == null" #haupttabelleGrid
+                id="auftragsverwaltung_haupt_tabelle" class="ag-theme-balham auswertung-aggrid-kundenansicht"
+                [excelStyles]="excelStyles" [suppressLoadingOverlay]="true" [suppressNoRowsOverlay]="true"
+                [localeText]="globalService.tabelle_localeText" [enableCellTextSelection]="true"
+                [defaultColDef]="haupttabelle_defaultColDef" [rowGroupPanelShow]="rowGroupPanelShow"
+                [paginationAutoPageSize]="true" [getRowNodeId]="getRowNodeId" [rowData]="haupttabelle_rowData"
+                [applyColumnDefOrder]="true" [columnTypes]="haupttabelle_columnTypes"
+                [columnDefs]="haupttabelle_columnDefs"></ag-grid-angular>
+
+        </div>
+
+
+    </div>
+</div>

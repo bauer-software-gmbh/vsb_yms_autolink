@@ -1,0 +1,601 @@
+<div class="page-content fade-in-up">
+  <div class="flexbox-b mb-3">
+
+    <span class="mr-4 static-badge badge-primary"><i class="fa fa-table"></i></span>
+      <div>
+          <h5 class="font-strong">
+                {{ 'AUFTRAGSVERWALTUNG' | translate }} </h5>
+          <div class="text-light">{{ 'AUFTRÄGE_KÖNNEN_SIE_HIER_EINSEHEN_UND_VERWALTEN' | translate }}</div>
+      </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-12 mb-3">
+
+        <div class="flexbox mb-2">
+            <div class="flexbox">
+
+                    <button  [disabled]="refresh_button_disable" class="btn btn-secondary btn-fix" (click)="refreshHaupttabelle()">
+                            <span class="btn-icon"><i class="la la-refresh"></i>{{ 'AKTUALISIEREN' | translate }} </span>
+                        </button>
+
+                        <div class="dropdown margin-left-right-10">
+                            <button class="btn btn-secondary dropdown-toggle dropdown-arrow"
+                                data-toggle="dropdown">{{ 'ALS_EXCEL_EXPORTIEREN'| translate }}</button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item"
+                                    (click)="onExcelExport(false)">{{ 'ALLE_FAHRZEUGE'| translate }}</a>
+                                <a [class.content-deaktivieren]="haupttabelle_selectedRow == null"
+                                    (click)="onExcelExport(true)"
+                                    class="dropdown-item">{{ 'AUSGEWAEHLTE_FAHRZEUGE'| translate }}</a>
+                            </div>
+                        </div>
+
+
+
+             <button (click)="toggleFloatingFilter()" class="btn btn-secondary btn-icon-only btn-air" [class.btn-primary]="this.haupttabelle_defaultColDef.floatingFilter == true" ><i class="la la-filter"></i></button>
+
+
+            <div class="input-group-icon input-group-icon-left mr-3 margin-left-10">
+                <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>
+                <input class="form-control form-control-rounded form-control-solid filter-aggrid-search-style" id="key-search" id="filter-text-box" type="text" placeholder="{{ 'SUCHEN' | translate }}..." (input)="onFilterTextBoxChanged()">
+            </div>
+            </div>
+
+            <h5 *ngIf="getAnzahlFiltered() != null" class="font-strong margin-right-5">{{getAnzahlFiltered()}} {{'VON' | translate}} {{haupttabelle_anzahl_auftraege}} {{ 'AUFTRÄGE' | translate }}</h5>
+            <h5 *ngIf="getAnzahlFiltered() == null" class="font-strong margin-right-5">{{haupttabelle_anzahl_auftraege}} {{ 'AUFTRÄGE' | translate }}</h5>
+
+        </div>
+
+        <ag-grid-angular
+        #haupttabelleGrid
+
+        id="auftragsverwaltung_haupt_tabelle"
+        class="aggrid-haupttabelle-dynamic-height ag-theme-balham cis-aggrid-style"
+
+        [localeText]="globalService.tabelle_localeText"
+        [enableCellChangeFlash]="true"
+        [suppressDragLeaveHidesColumns]="true"
+        [enableCellTextSelection]="true"
+        [suppressMakeColumnVisibleAfterUnGroup]="true"
+        [rowGroupPanelShow]="rowGroupPanelShow"
+        [enableCharts]="true"
+        [defaultColDef]="haupttabelle_defaultColDef"
+        [columnTypes]="haupttabelle_columnTypes"
+        [suppressNoRowsOverlay]="true"
+        [getContextMenuItems]="haupttabelle_contextMenuItems"
+        [paginationAutoPageSize]="true"
+        [getRowNodeId]="getRowNodeId"
+        [rowData]="haupttabelle_rowData"
+        [columnDefs]="haupttabelle_columnDefs"
+        [rowSelection]="haupttabelle_rowSelection"
+        (selectionChanged)="haupttabelle_onSelectionChanged()"
+        >
+      </ag-grid-angular>
+    </div>
+
+    <div class="col-lg-6">
+
+        <div class="ibox ibox-dynamic-column-height">
+            <div class="ibox-head">
+
+                <div class="ibox-title auftragsverwaltung-ibox-title">
+                        <ng-container *ngIf="this.currentFahrzeug?.FZGTYPBE != null && haupttabelle_selectedRow != null">
+                        {{ this.currentFahrzeug?.FZGTYPBE  }} <span class="color-E0E0E0"> // </span><span class="text-primary cis-font-weight-700"> {{ this.currentFahrzeug?.FZDFGNR }} </span>
+                 </ng-container>
+                </div>
+
+                <ng-container *ngIf="haupttabelle_selectedRow != null">
+                    <div class="ibox-tools">
+                        <a (click)="nextFahrzeug_links()"><i class="ti-angle-left"></i></a>
+                        <h5 class="font-13 text-light next-fzg-h5-style"> <span class="cis-font-weight-700">{{this.current_index}}</span> {{'VON' | translate }}  <span class="cis-font-weight-700">{{this.selectedFahrzeuge.length}}</span></h5>
+
+                        <a (click)="nextFahrzeug_rechts()"><i class="ti-angle-right"></i></a>
+                    </div>
+
+                  </ng-container>
+
+                <ul class="nav nav-tabs tabs-line tabs-line-primary">
+
+
+
+
+
+
+                    <li *ngIf="hauptTabs_berechtigung?.charAt(0) != 0" class="nav-item cis-userselect-none">
+                        <a class="nav-link" href="#tab-0" (click)="tabClicked(0)" data-toggle="tab">{{ 'SERVICE_PAKETE' | translate }}</a>
+                    </li>
+                    <li *ngIf="hauptTabs_berechtigung?.charAt(1) != 0"  class="nav-item cis-userselect-none">
+                        <a class="nav-link" href="#tab-1" (click)="tabClicked(1)" data-toggle="tab">{{ 'SERVICES' | translate }}</a>
+                    </li>
+                    <li *ngIf="hauptTabs_berechtigung?.charAt(2) != 0"  class="nav-item cis-userselect-none">
+                        <a class="nav-link" href="#tab-2" (click)="tabClicked(2)" data-toggle="tab">{{ 'SPERREN' | translate }}</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle cis-userselect-none" data-toggle="dropdown"  >{{ 'MEHR' | translate }}<i class="fa fa-angle-down ml-1"></i></a>
+                        <div class="dropdown-menu">
+                            <a *ngIf="hauptTabs_berechtigung?.charAt(3) != 0" (click)="tabClicked(3)" class="dropdown-item" href="#tab-3" data-toggle="tab">{{ 'TERMIN_FESTLEGEN' | translate }}</a>
+                            <a *ngIf="hauptTabs_berechtigung?.charAt(4) != 0" (click)="tabClicked(4)" class="dropdown-item" href="#tab-4" data-toggle="tab">{{ 'HAENDLER_AENDERN' | translate }}</a>
+                            <a *ngIf="hauptTabs_berechtigung?.charAt(5) != 0" (click)="tabClicked(5)" class="dropdown-item" href="#tab-5" data-toggle="tab">{{ 'LIEFERADRESSE_AENDERN' | translate }}</a>
+                            <a *ngIf="hauptTabs_berechtigung?.charAt(6) != 0" (click)="tabClicked(6)" class="dropdown-item" href="#tab-6" data-toggle="tab">{{ 'KÄUFER/VERKÄUFER_ÄNDERN' | translate }}</a>
+                          </div>
+                    </li>
+
+                </ul>
+
+
+
+            </div>
+
+
+
+            <div class="ibox-body ibox-body-auftragsverwaltung">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active text-center" id="tab-0">
+                            <ng-container *ngIf="haupttabelle_selectedRow == null">
+                                     <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                                    <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                                    </ng-container>
+
+                                    <ng-container  *ngIf="haupttabelle_selectedRow != null">
+                                    <ag-grid-angular
+                                    #servicepaketeGrid
+                                    id="auftragsverwaltung_servicepakete_tabelle"
+
+                                    class="aggrid-tab-dynamic-height  ag-theme-balham cis-aggrid-style"
+                                    [defaultColDef]="servicepaketeGrid_defaultColDef"
+                                    [paginationAutoPageSize]="true"
+                                    [suppressCellSelection]="true"
+                                    [rowClassRules]="servicepakete_rowClassRules"
+                                    [enableCellTextSelection]="true"
+                                    [getContextMenuItems]="servicepakete_contextMenuItems"
+                                    [localeText]="servicepakete_localeText"
+                                    [rowSelection]="servicepakete_rowSelection"
+                                    [rowData]="servicepakete_rowData"
+                                    [columnDefs]="servicepakete_columnDefs"
+                                    >
+                                  </ag-grid-angular>
+                                </ng-container>
+
+
+                    </div>
+                    <div class="tab-pane fade text-center" id="tab-1">
+
+                            <ng-container *ngIf="haupttabelle_selectedRow == null">
+                                     <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                                    <p class="mb-5  text-center">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                                    </ng-container>
+
+                                    <ng-container *ngIf="haupttabelle_selectedRow != null">
+
+                                    <ag-grid-angular
+                                    id="auftragsverwaltung_services_tabelle"
+                                    #servicesGrid
+
+                                    class="aggrid-tab-dynamic-height ag-theme-balham cis-aggrid-style"
+                                    [paginationAutoPageSize]="true"
+                                    [getContextMenuItems]="services_contextMenuItems"
+                                    [defaultColDef]="servicesGrid_defaultColDef"
+                                    [localeText]="services_localeText"
+                                    [enableCellTextSelection]="true"
+                                    [rowData]="services_rowData"
+                                    [rowSelection]="services_rowSelection"
+                                    [rowClassRules]="services_rowClassRules"
+                                    [columnDefs]="services_columnDefs"
+                                    (sizeColumnsToFit)="true"
+                                    [suppressCellSelection]="true"
+                                    [rowMultiSelectWithClick]="true"
+                                    >
+                                  </ag-grid-angular>
+                                </ng-container>
+
+                     </div>
+                    <div class="tab-pane fade text-center" id="tab-2">
+
+                            <ng-container *ngIf="haupttabelle_selectedRow == null">
+                                     <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                                    <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                                    </ng-container>
+
+                                    <ng-container  *ngIf="haupttabelle_selectedRow != null">
+                                    <ag-grid-angular
+                                    #sperrenGrid
+                                    id="auftragsverwaltung_sperren_tabelle"
+                                    class="aggrid-tab-dynamic-height  ag-theme-balham cis-aggrid-style cis-aggrid-style"
+                                    [paginationAutoPageSize]="true"
+                                    [getContextMenuItems]="sperren_contextMenuItems"
+                                    [localeText]="sperren_localeText"
+                                    [defaultColDef]="sperrenGrid_defaultColDef"
+                                    [enableCellTextSelection]="true"
+                                    [suppressCellSelection]="true"
+                                    [rowData]="sperren_rowData"
+                                    [rowClassRules]="sperren_rowClassRules"
+                                    [columnDefs]="sperren_columnDefs"
+                                    [rowSelection]="sperren_rowSelection"
+                                    >
+                                  </ag-grid-angular>
+
+                                </ng-container>
+
+                            </div>
+
+                    <div class="tab-pane fade text-center" id="tab-3">
+
+
+                            <ng-container *ngIf="haupttabelle_selectedRow == null">
+                                  <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                                 <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                                 </ng-container>
+
+
+                                 <div [hidden]="haupttabelle_selectedRow == null">
+
+                                         <div class="ibox-head">
+                                                 <div class="ibox-title">{{ 'TERMIN_FESTLEGEN' | translate }}</div>
+                                             </div>
+
+                                    <div class="padding-20">
+                                            <div class="row" [class.content-deaktivieren]="hauptTabs_speichern_berechtigung?.charAt(3) == 0">
+                                                <div class="col-sm-4">
+                                                        <div class="form-group">
+                                                            <label class="font-normal float-left">{{ 'DATUM' | translate }}</label>
+                                                            <div class="input-group date">
+                                                                <span class="input-group-addon"><i (click)="openTerminDatePicker()" class="fa fa-calendar"></i></span>
+                                                                <input  #terminDatePicker="mobiscroll"  cancelText="{{ 'ABBRECHEN' | translate}}"  name="idTerminDatum" class="form-control"  [(ngModel)]="modelTermindatum" mbsc-datepicker [mbsc-options]="dateSettings" returnFormat='dd.mm.yyyy' [min]="minDate" [invalid]="[ 'w6', 'w7']" dateFormat="dd.mm.yyyy" mbsc-date headerText="{{ 'TERMIN_FESTLEGEN' | translate }}"
+                                                                class="cis-font-weight-700 cis-galliker-red cis-background-white" type="text">
+                                                            </div>
+                                                        </div>
+
+                                                </div>
+                                                   <div class="col-sm-4">
+                                                        <label class="float-left">{{ 'UHRZEIT' | translate }}</label>
+                                                        <select class="form-control cis-font-weight-700 cis-galliker-red"  [(ngModel)]="selectedTerminzeit" (change)="selectedTerminUhrzeit($event.target.value)">
+                                                            <option disabled></option>
+                                                            <option  *ngFor="let termin_zeit of termin_zeiten; let i = index" [value]="termin_zeit[0]">{{termin_zeit[1]}}</option>
+                                                            </select>
+                                                 </div>
+                                        </div>
+
+                                    </div>
+
+                                 </div>
+
+                                 </div>
+
+
+
+                      <div class="tab-pane fade text-center" id="tab-4">
+                            <ng-container *ngIf="haupttabelle_selectedRow == null">
+                                     <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                                    <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                                    </ng-container>
+
+
+                                    <ng-container *ngIf="haupttabelle_selectedRow != null">
+
+                                            <div class="ibox-head">
+                                                    <div class="ibox-title">{{ 'HÄNDLER_ÄNDERN' | translate }}</div>
+                                                </div>
+
+                               <div class="form-group padding-20" [class.content-deaktivieren]="hauptTabs_speichern_berechtigung?.charAt(4) == 0">
+                                <label class="form-control-label mt-2 mb-3 float-left">{{ 'HÄNDLERNAME' | translate }}</label><br>
+                                        <select class="form-control width-full select2_demo_1 cis-font-weight-700 cis-galliker-red w-100" id="idHaendlerSelect" (change)="selectedHaendler(test.value)">
+                                                <option></option>
+                                            <option *ngFor="let haendler of haendler_adressen; let i = index" [value]="i">{{haendler[1]}} ({{haendler[5]}}-{{haendler[6]}} {{haendler[7]}}) </option>
+
+                                        </select>
+
+
+                                        <script>
+
+                                                $(document).ready(() => {
+                                                    $('#idHaendlerSelect').on("select2:select", () =>  {
+                                                    this.indexHaendler = $("#idHaendlerSelect").val();
+                                                    });
+                                                });
+
+                                            </script>
+
+
+
+                                        </div>
+
+                                    </ng-container>
+                    </div>
+
+                    <div class="tab-pane fade text-center" id="tab-5">
+
+                       <ng-container *ngIf="haupttabelle_selectedRow == null">
+                             <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                            <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                            </ng-container>
+
+
+                            <ng-container *ngIf="haupttabelle_selectedRow != null">
+
+                                    <div class="ibox-head">
+                                            <div class="ibox-title">{{ 'LIEFERADRESSE_AENDERN'| translate }}</div>
+                                        </div>
+
+                        <div class="form-group padding-20" [class.content-deaktivieren]="hauptTabs_speichern_berechtigung?.charAt(5) == 0">
+                            <label class="form-control-label mt-2 mb-3 float-left">{{'LIEFERORT' | translate }} </label><br>
+
+                                <select class="form-control select2_demo_1 cis-font-weight-700 cis-galliker-red w-100 select2-results__group"  id="idLieferadresseSelect">
+                                <option></option>
+                              <option *ngFor="let lieferadresse of lieferadressen; let i = index" [value]="i">{{lieferadresse[1]}} ({{lieferadresse[5]}}-{{lieferadresse[6]}} {{lieferadresse[7]}}) </option>
+                            </select>
+                          </div>
+
+                           </ng-container>
+
+                            </div>
+
+
+
+
+                            <div class="tab-pane fade text-center" id="tab-6">
+
+                                <ng-container *ngIf="haupttabelle_selectedRow == null">
+                                      <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                                     <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                                     </ng-container>
+
+
+                                     <ng-container *ngIf="haupttabelle_selectedRow != null">
+
+                                             <div class="ibox-head">
+                                                     <div class="ibox-title">{{ 'KÄUFER/VERKÄUFER_ÄNDERN!' | translate }}</div>
+                                                 </div>
+
+
+                                    <div class="padding-20">
+                                        <div class="row" [class.content-deaktivieren]="hauptTabs_speichern_berechtigung?.charAt(6) == 0">
+                                            <div class="col-sm-4">
+                                                    <div class="form-group">
+                                                        <label class="font-normal float-left">{{ 'KÄUFER' | translate }}</label>
+                                                        <input class="form-control cis-font-weight-700 cis-galliker-red" type="text"  laceholder="" maxlength="35" [(ngModel)]="inputKaeufer">
+                                                    </div>
+
+                                            </div>
+                                               <div class="col-sm-4">
+                                                    <label class="float-left">{{ 'VERKÄUFER' | translate }}</label>
+                                                    <input class="form-control cis-font-weight-700 cis-galliker-red" type="text"  placeholder="" maxlength="35"  [(ngModel)]="inputVerkaeufer">
+                                             </div>
+                                    </div>
+
+                                </div>
+
+
+                                     </ng-container>
+
+                                     </div>
+
+
+
+                            </div>
+
+
+            </div>
+
+
+            <div class="ibox-footer">
+                <button class="btn btn-primary mr-2 tab-footer-button" type="button" [disabled]="haupttabelle_selectedRow == null" *ngIf="selectedTab == 0 && hauptTabs_speichern_berechtigung?.charAt(0) != 0" (click)="getServicePaketList()">{{ 'PAKET_HINZUFÜGEN' | translate }}</button>
+                <button class="btn btn-primary mr-2 tab-footer-button" type="button" [disabled]="haupttabelle_selectedRow == null" *ngIf="selectedTab == 1  && hauptTabs_speichern_berechtigung?.charAt(1) != 0" (click)="getServiceList()">{{ 'SERVICES_HINZUFÜGEN' | translate }}</button>
+                <button class="btn btn-primary mr-2 tab-footer-button" type="button"  [disabled]="modelTermindatum == '' || haupttabelle_selectedRow == null" *ngIf="selectedTab == 3 && hauptTabs_speichern_berechtigung?.charAt(3) != 0"(click)="speichereTermin()">{{ 'TERMIN_SPEICHERN' | translate }}</button>
+                <button class="btn btn-primary mr-2 tab-footer-button" type="button" [disabled]="indexHaendler == null || haupttabelle_selectedRow == null" *ngIf="selectedTab == 4 && hauptTabs_speichern_berechtigung?.charAt(4) != 0" (click)="speichereHaendler()">{{ 'HAENDLER_SPEICHERN' | translate }}</button>
+                <button class="btn btn-primary mr-2 tab-footer-button" type="button" [disabled]="indexLieferadresse == null || haupttabelle_selectedRow == null" *ngIf="selectedTab == 5 && hauptTabs_speichern_berechtigung?.charAt(5) != 0"    (click)="speichereLieferadresse()">{{ 'LIEFERADRESSE_SPEICHERN' | translate }}</button>
+                <button class="btn btn-primary mr-2 tab-footer-button" type="button"  [disabled]="indexKaeuferVerkauefer == null || haupttabelle_selectedRow == null" *ngIf="selectedTab == 6 && hauptTabs_speichern_berechtigung?.charAt(6) != 0"(click)="speichereKaeuferVerkaeufer()">{{ 'KÄUFER_VERKÄUFER_SPEICHERN' | translate }}</button>
+            </div>
+
+
+
+
+        </div>
+    </div>
+
+
+
+    <div class="col-lg-3 pl-1">
+
+        <div class="ibox ibox-dynamic-column-height ibox2">
+            <div class="ibox-head">
+                <div class="cis-userselect-none" class="ibox-title">{{ 'INFORMATIONEN' | translate }}</div>
+            </div>
+<ng-container *ngIf="haupttabelle_selectedRow != null">
+        <div class="ibox-body">
+            <div class="row align-items-center mt-5 mb-3">
+                <div class="col-4 text-light">{{ 'ADRESSE' | translate }}</div>
+                <div class="col-8"><b>{{information_liefername}}</b><br>{{information_lieferstrasse}}<br>{{information_lieferort}}</div>
+            </div>
+            <div class="row align-items-center mb-3">
+                        <div class="col-4 text-light">{{ 'VIN' | translate }} </div>
+                        <div class="col-8">{{information_fahrgestellnummer}}</div>
+                    </div>
+                <div class="row align-items-center mb-3">
+                    <div class="col-4 text-light">{{ 'MODELL' | translate }}</div>
+                    <div class="col-8">{{information_typbezeichnung}}</div>
+                </div>
+                <div class="row align-items-center mb-3">
+                        <div class="col-4 text-light">{{ 'EINGANG' | translate }}</div>
+                        <div class="col-8">{{information_eingang}}</div>
+                    </div>
+                <div class="row align-items-center mb-3">
+                    <div class="col-4 text-light">{{ 'TERMIN' | translate }}</div>
+                    <div class="col-8">{{information_termindatum}}</div>
+                </div>
+            <!--    <div class="row align-items-center mb-3">
+                  <div class="col-4 text-light">{{ 'KAEUFER' | translate }}</div>
+                  <div class="col-8">{{information_kaeufer}} </div>
+              </div>
+              <div class="row align-items-center mb-3">
+                <div class="col-4 text-light">{{ 'VERKAEUFER' | translate }}</div>
+                <div class="col-8">{{information_verkaeufer}}</div>
+            </div>
+            -->
+            </div>
+
+            </ng-container>
+        </div>
+
+    </div>
+
+    <div class="col-lg-3 pl-1">
+        <div class="ibox ibox-dynamic-column-height">
+            <div class="ibox-head">
+                <div class="ibox-title cis-userselect-none">{{ 'AKTIVITÄTEN' | translate }}</div>
+            </div>
+            <div class="ibox-body pt-0">
+                <ul class="media-list media-list-divider mr-2 scroller" data-height="315px">
+
+<ng-container *ngFor="let status of status_list">
+                        <li class="media py-3">
+                                <div class="media-img">
+                                    <ng-container *ngIf="status.BESSTATCD == 'CI01'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-pencil-alt"></i></span>
+                                    </ng-container>
+                                    <ng-container *ngIf="status.BESSTATCD == 'CI02'">
+                                       <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-package"></i></span>
+                                     </ng-container>
+                                     <ng-container *ngIf="status.BESSTATCD == 'CI03'">
+                                           <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-map-alt"></i></span>
+                                   </ng-container>
+                                   <ng-container *ngIf="status.BESSTATCD == 'CI04'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-map-alt"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI05'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-timer"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI06'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI07'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI08'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-user"></i></span>
+                            </ng-container>
+
+                            <ng-container *ngIf="status.BESSTATCD == 'CI09'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+                            </ng-container>
+
+
+                            <ng-container *ngIf="status.BESSTATCD == 'CI10'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+                            </ng-container>
+
+                        <ng-container *ngIf="status.BESSTATCD == 'CI11'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-na"></i></span>
+                    </ng-container>
+
+                            <ng-container *ngIf="status.BESSTATCD == 'CI13'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-plus"></i></span>
+                            </ng-container>
+
+                            <ng-container *ngIf="status.BESSTATCD == 'CI19'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-clipboard"></i></span>
+                            </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI20'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-clipboard"></i></span>
+                            </ng-container>
+
+
+                                </div>
+                                <div class="media-body">
+                                        <small class="float-right text-muted">{{status.BESAERDAT | date:'dd.MM.yy'}} {{status.BESERZEI.substring(0,5)}}</small>
+                                        <div class="media-heading "><strong class="cis-font-weight-700">{{status.FAHRGESTELLNUMMER}}</strong><span class="cis-font-weight-350"></span></div>
+                                        <div class="font-13 text-light">{{ status.BESSTATCD | translate }} <ng-container *ngIf="status.DIENSTLEISTUNG_BESCHREIBUNG != null && status.DIENSTLEISTUNG_BESCHREIBUNG != ''">({{status.DIENSTLEISTUNG_BESCHREIBUNG.trim()}})</ng-container></div>
+                                </div>
+                            </li>
+
+                        </ng-container>
+
+
+
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+  </div>
+</div>
+
+<div class="modal fade" id="service_list" aria-labelledby="berechtigung-konflikt-dialog" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <form class="modal-content">
+                <div class="modal-header p-4">
+                    <h5 class="modal-title">{{ 'SERVICES_HINZUFÜGEN' | translate }}</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="form-group mb-4 overflow-hidden">
+                        <label class="text-muted mb-4">{{ 'SIE_KÖNNEN_FOLGENDE_SERVICES_FÜR_DAS_FAHRZEUG_HINZUBUCHEN' | translate }}</label>
+
+                        <div class="ibox-body ibox-body-modal-add-services overflow-hidden-scroll">
+
+                            <ng-container *ngFor="let service of serviceList">
+
+                                <div class="form-group">
+                                    <label class="checkbox checkbox-primary w-100">
+                                        <input type="checkbox" name="service_options" (change)="addToSelectedServices()" [(ngModel)]="service.checked">
+                                        <span class="input-span"></span><b>{{service.DILBEZ25}} </b> ({{service.DILOPTIO.trim()}})</label>
+                                </div>
+
+                            </ng-container>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-start bg-primary-50">
+                    <button class="btn btn-primary btn-rounded mr-3" type="button" [disabled]="selectedServices.length < 1 || ServiceAnlegenisClicked == true" (click)="servicesAnlegen()">{{ 'SERVICES_ANLEGEN' | translate }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+
+<div class="modal fade" id="servicepaket_list" aria-labelledby="berechtigung-konflikt-dialog" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form class="modal-content">
+            <div class="modal-header p-4">
+                <h5 class="modal-title">{{ 'SERVICEPAKETE_HINZUFÜGEN' | translate }}</h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body p-4 ">
+                <div class="form-group mb-4 overflow-hidden">
+                    <label class="text-muted mb-4">{{ 'SIE_KÖNNEN_FOLGENDE_PAKETE_FÜR_DAS_FAHRZEUG_HINZUBUCHEN' | translate }}</label>
+
+                    <div  class="ibox-body ibox-body-modal-add-services  overflow-hidden-scroll">
+
+                        <ng-container *ngFor="let packet of servicePaketList; let i = index;">
+
+                            <div class="form-group">
+
+                                <label class="checkbox checkbox-primary w-auto">
+                                    <input type="checkbox" name="servicepaket_options" (change)="addToSelectedServicePakete()" [(ngModel)]="packet.checked">
+                                    <span class="input-span"></span><strong>{{packet.ASKBEZ35}}</strong>
+                                </label>
+                                <i *ngIf="this.hauptTabs_speichern_berechtigung.charAt(2) != '0'" class="servicepakete_popover fa fa-info-circle margin-left-10 cis-font-size-24" id="infopopover{{i}}"  (click)="openPaketeInfoPopover(i)" data-container="body" data-toggle="popover" data-html="true" data-placement="right"></i>
+                            </div>
+
+                        </ng-container>
+
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer justify-content-start bg-primary-50">
+                <button class="btn btn-primary btn-rounded mr-3" type="button" [disabled]="selectedServicepakete.length < 1 || PaketAnlegenisClicked == true" (click)="paketeAnlegen()">{{ 'PAKETE_ANLEGEN' | translate }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+

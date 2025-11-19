@@ -1,0 +1,16 @@
+<!-- START HEADER-->
+<header class="header" app-header></header>
+<!-- END HEADER-->
+
+<alert></alert>
+<ngx-toasta></ngx-toasta>
+
+
+<!-- START PAGE CONTENT-->
+<div class="content-wrapper" *ngIf="!globalService.rerenderView">
+    
+    <router-outlet></router-outlet>
+
+    <footer class="page-footer" app-footer></footer>
+</div>
+<!-- END PAGE CONTENT-->

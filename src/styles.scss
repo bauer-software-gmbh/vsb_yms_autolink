@@ -1,0 +1,20 @@
+@import "~ag-grid-community/dist/styles/ag-grid.css";
+@import "~ag-grid-community/dist/styles/ag-theme-alpine.css";
+@import "~ag-grid-community/dist/styles/ag-theme-balham.css";
+@import "~ag-grid-community/dist/styles/ag-theme-material.css";
+@import "~ag-grid-community/dist/styles/ag-theme-fresh.css";
+@import "~ag-grid-community/dist/styles/ag-theme-blue.css";
+
+@import "~ngx-toasta/styles/style-bootstrap.css";
+
+$focused-cell-border-color:  #FF0000 !important;
+
+
+.dataTables_filter {
+    float: left !important;
+ }
+
+ input.ag-floating-filter-input:focus {
+    outline-offset: -2px !important;
+ }
+

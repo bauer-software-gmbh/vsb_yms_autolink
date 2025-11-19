@@ -1,0 +1,91 @@
+<div class="page-content fade-in-up cis-home-content">   
+   <div class="row mb-4">
+       <div class="col-lg-4 col-md-6">
+        <div class="card mb-4 cis-easypie-card-height">
+            <div class="card-body flexbox-b">
+            <div>
+             <img class="easpie easypie-galliker-logo" src="./assets/img/galliker_logo.png"/>
+         </div>
+  
+                <div class="cis-padding-left-25">
+                    <h3 class="font-strong cis-galliker-orange">{{'IHR_UNTERNEHMEN' | translate }}</h3>
+                    <div class="text-muted">{{'TRANSPORT_LOGISTIK' | translate }}</div>
+                </div>
+            </div>
+        </div>
+
+       </div>
+       <div *ngIf="berechtigung_tabs?.charAt(0) == 1" class="col-lg-4 col-md-6">
+           <div class="card mb-4 cis-easypie-card-height">
+               <div class="card-body flexbox-b">
+                   <div class="easypie mr-4" data-percent="100" data-bar-color="#2a3a4c" data-size="80" data-line-width="8">
+                       <span class="easypie-data font-26 text-success"><i class="la la-truck"></i></span>
+                   </div>
+                   <div>
+                       <h3 class="font-strong text-success">{{this.anzahl_letzte_7_tage}} {{'FAHRZEUGE' | translate}}</h3>
+                       <div class="text-muted">{{ 'HABEN_WIR_FUER_SIE_IN_DIESER_WOCHE_TRANSPORTIERT' | translate }} </div>
+                   </div>
+               </div>
+           </div>
+       </div>
+       <div *ngIf="berechtigung_tabs?.charAt(1) == 1" class="col-lg-4 col-md-6">
+        <div class="card mb-4 cis-easypie-card-height">
+               <div class="card-body flexbox-b">
+                   <div class="easypie mr-4" data-percent="100" data-bar-color="#18C5A9" data-size="80" data-line-width="8">
+                       <span style="color: #18C5A9" class="easypie-data cis-font-size-32"><i class="la la-car"></i></span>
+                   </div>
+                   <div>
+                       <h3 *ngIf="anzahl_fahrzeuge != ''" class="font-strong text-orange">{{anzahl_fahrzeuge}} {{'FAHRZEUGE' | translate}}</h3>
+                       <h3 *ngIf="anzahl_fahrzeuge == ''" class="font-strong text-orange">{{'FAHRZEUGE_ERMITTELN' | translate}}</h3>
+                       
+                       <div class="text-muted">{{ 'BEI_UNS_AUF_DEM_PLATZ' | translate }}</div>
+                   </div>
+               </div>
+           </div>
+       </div>
+   </div>
+   <div class="row" *ngIf="berechtigung_tabs?.charAt(2) == 1">
+       <div class="col-xl-8">
+           <div class="ibox">
+               <div class="ibox-body">
+                  <div class="d-flex justify-content-between mb-6">
+                     <div class="cis-margin-bottom-18">
+                         <h3 class="m-0">{{'TRANSPORTE' | translate}}</h3>
+                          <div class="text-muted">{{'HIER_SEHEN_SIE_EINE_UEBERSICHT_DER_TRANSPORTIERTEN_EINHEITEN' | translate}}</div> 
+                     </div>
+                     <ul class="nav nav-pills nav-pills-rounded nav-pills-air" id="chart_tabs_FzgGebiet">
+                         <li class="nav-item ml-1">
+                             <a class="nav-link active statistik_toggle" data-toggle="tab" #href="" data-id="1" (click)="changeTransporteAnsicht(0)">{{'DIESE_WOCHE' | translate}}</a>
+                         </li>
+                         <li class="nav-item ml-1">
+                             <a class="nav-link statistik_toggle" data-toggle="tab" data-id="2"  #href="" (click)="changeTransporteAnsicht(1)">{{'LETZTE_WOCHE' | translate}}</a>
+                         </li>
+                         <li class="nav-item ml-1">
+                             <a class="nav-link statistik_toggle" data-toggle="tab" data-id="3" #href=""  (click)="changeTransporteAnsicht(2)">{{'DIESES_JAHR' | translate}}</a>
+                         </li>
+                         <li class="nav-item ml-1" *ngIf="berechtigung_tabs?.charAt(3) == 1">
+                           <a class="nav-link statistik_toggle" data-toggle="tab" data-id="3"  #href="" (click)="changeTransporteAnsicht(3)">{{'ZEITRAUM' | translate}}</a>
+                       </li>
+                     </ul>
+                 </div>
+                   <div>
+           
+                       <chart #BaseChartDirective type="bar"  [data]="data_transport" [options]="options_transport"> </chart>
+
+                </div>
+                   
+               </div>
+               <hr>
+            
+           </div>
+       </div>
+       <div  *ngIf="berechtigung_tabs?.charAt(2) == 1 && berechtigung_tabs?.charAt(3) == 1"[class.content-deaktivieren]="hide_zeitraum_tab" class="col-lg-4">
+         <div class="ibox mb-0">
+         <div class="ibox-head">
+            <div class="ibox-title">{{'ZEITRAUM_TRANSPORTE' | translate}}</div>
+         </div>
+         </div>
+         <mbsc-range class="cis-pointerevents-none" #inlineCalendar_transport [(ngModel)]="rangeInline"  returnFormat='locale'  dateFormat="dd.mm.yyyy"  [options]="rangeInlineSettings"></mbsc-range>
+           </div>
+       </div>
+   </div>

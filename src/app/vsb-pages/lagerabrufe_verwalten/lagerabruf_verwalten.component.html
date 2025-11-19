@@ -1,0 +1,282 @@
+
+
+<div class="page-content fade-in-up">
+<div class="flexbox-b mb-3">
+  <span class="mr-4 static-badge badge-primary"><i class="fa fa-table"></i></span>
+
+    <div>
+        <h5 class="font-strong">
+          {{ 'LAGERABRUF'| translate }}</h5>
+        <div class="text-light">{{ 'HIER_KÖNNEN_SIE_DIE_LAGERABRUFE_EINSEHEN_UND_VERWALTEN'| translate }}</div>
+    </div>
+</div>
+
+<div class="row">
+
+  <div class="col-lg-12 mb-3">
+
+      <div class="flexbox mb-2">
+          <div class="flexbox">
+                  <button [disabled]="refresh_button_disable"  class="btn btn-secondary btn-fix" (click)="resetBearbeitenAbrufe()">
+                          <span class="btn-icon"><i class="la la-refresh"></i> {{ 'AKTUALISIEREN'| translate }}</span>
+                      </button>
+
+                      <div class="dropdown margin-left-right-10" *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(4) == 1">
+                        <button class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">{{ 'ALS_EXCEL_EXPORTIEREN'| translate }}</button>
+                        <div class="dropdown-menu">
+                            <a class="dropdown-item" (click)="onExcelExport(false)" >{{ 'ALLE_FAHRZEUGE'| translate }}</a>
+                            <a [class.content-deaktivieren]="haupttabelle_selectedRow == null" (click)="onExcelExport(true)" class="dropdown-item"  >{{ 'AUSGEWAEHLTE_FAHRZEUGE'| translate }}</a>
+                        </div>
+                    </div>    
+
+
+          <button (click)="toggleFloatingFilter()" class="btn btn-secondary btn-icon-only btn-air" [class.btn-primary]="this.haupttabelle_defaultColDef.floatingFilter == true" ><i class="la la-filter"></i></button>
+
+
+        <div class="input-group-icon input-group-icon-left mr-3 margin-left-10">
+              <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>
+              <input class="form-control form-control-rounded form-control-solid filter-aggrid-search-style" id="key-search" id="filter-text-box" type="text" placeholder="{{ 'SUCHEN' | translate }}..." (input)="onFilterTextBoxChanged()">
+          </div>
+          <div>    
+              <label *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(1) == '1'"  class="ui-switch switch-icon switch-large">
+                <h5 class="lagerabruf-tab-abrufeverwalten-h5">{{ 'ABRUFE_VERWALTEN'| translate }}</h5>
+                  <input (change)="toggleAbrufeAnsicht()" type="checkbox"  [(ngModel)]="checkboxAbrufeAnsicht">
+                  <span>
+                  </span>
+              </label>
+            </div>
+
+
+                   </div>
+        
+          <h5 *ngIf="getAnzahlFiltered() != null" class="font-strong margin-right-5">{{getAnzahlFiltered()}} {{'VON' | translate}} {{haupttabelle_anzahl_auftraege}} {{ 'FAHRZEUGE' | translate }}</h5>
+          <h5 *ngIf="getAnzahlFiltered() == null" class="font-strong margin-right-5">{{haupttabelle_anzahl_auftraege}} {{ 'FAHRZEUGE' | translate }}</h5>
+         
+      </div>
+
+<ng-container >
+      <ag-grid-angular
+        #haupttabelleGrid
+       
+        id="lagerabruf_haupt_tabelle"
+        class="aggrid-haupttabelle-dynamic-height ag-theme-balham cis-aggrid-style"
+          
+         
+        [localeText]="globalService.tabelle_localeText"
+        [enableCellChangeFlash]="true"
+        [enableCellTextSelection]="true"
+        [excelStyles]="excelStyles"
+        [rowMultiSelectWithClick]="true"
+        [suppressDragLeaveHidesColumns]="true"
+        [suppressMakeColumnVisibleAfterUnGroup]="true"
+           [rowGroupPanelShow]="rowGroupPanelShow"
+       
+        [suppressNoRowsOverlay]="true"
+        [columnTypes]="haupttabelle_columnTypes"
+        [getContextMenuItems]="abrufeContextMenuItems"
+        [defaultColDef]="haupttabelle_defaultColDef"
+        [suppressCellSelection]="true"
+        [paginationAutoPageSize]="true"
+        [getRowNodeId]="getRowNodeId"
+        [rowData]="haupttabelle_rowData"
+        [rowClassRules]="haupttabelle_rowClassRules"
+        [columnDefs]="haupttabelle_columnDefs"
+        [rowSelection]="haupttabelle_rowSelection"
+        [isRowSelectable]="isRowSelectable"
+        (selectionChanged)="haupttabelle_onSelectionChanged()"
+        >
+      </ag-grid-angular>
+    </ng-container>
+  </div>
+
+
+  <div class="col-lg-5 pl-4">
+    <div class="ibox ibox-dynamic-column-height">
+      <div class="ibox-head">
+        <div class="ibox-title">
+          <ng-container *ngIf="!isBearbeitenModus && this.selectedFahrzeug.length > 0"><b class="cis-font-size-22">{{this.selectedFahrzeug.length}}</b> {{ 'FAHRZEUGE'| translate }} </ng-container>  
+          <ng-container *ngIf="!isBearbeitenModus && this.selectedFahrzeug.length == 0">{{'KEINE_FAHRZEUGE_AUSGEWÄHLT' | translate }}</ng-container>  
+          
+    
+             </div>
+          <ul class="nav nav-tabs tabs-line tabs-line-primary">
+                <li class="nav-item">
+                        <a class="nav-link" href="#tab-0" (click)="tabClicked(0)" data-toggle="tab">{{ 'ANFORDERN'| translate }}</a>
+                    </li>
+
+                <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" data-toggle="dropdown">{{ 'MEHR' | translate }}<i class="fa fa-angle-down ml-1"></i></a>
+                        <div class="dropdown-menu">
+                            <a  [class.content-deaktivieren]="hauptTabs_berechtigung?.charAt(0) == 0" (click)="tabClicked(1)" class="dropdown-item" href="#tab-1" data-toggle="tab">{{ 'ADRESSE_ÄNDERN'| translate }}</a>
+                        </div>
+                    </li>
+          </ul>
+      </div>
+      <div class="ibox-body padding-10">
+        <div class="tab-content">
+          <div class="tab-pane fade text-center" id="tab-1">
+            <ng-container *ngIf="this.selectedFahrzeug.length == 0">
+               <div class="h1 mt-5 mb-3 padding-top-20">{{ 'KEINE_DATEN'| translate }}</div>
+              <p class="mb-5">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!'| translate }}</p>
+            </ng-container>
+
+            <ng-container *ngIf="this.selectedFahrzeug.length != 0">
+              <div class="ibox-head">
+                <div class="ibox-title">{{ 'LIEFERADRESSE_ÄNDERN'| translate }}</div>
+              </div>
+              <div class="form-group padding-20" [class.content-deaktivieren]="hauptTabs_berechtigung?.charAt(0) == 0">
+                <label class="form-control-label mt-2 mb-3 float-left">{{ 'LIEFERORT'| translate }}:</label>
+                 <select class="form-control select2_demo_1 cis-font-weight-700 cis-galliker-red w-100" id="idLieferadresseSelect">
+                  <option></option>
+                  <option *ngFor="let lieferadresse of lieferadressen; let i = index" [value]="i">{{lieferadresse[1]}} ({{lieferadresse[5]}}-{{lieferadresse[6]}} {{lieferadresse[7]}}) </option>
+                </select>
+                
+              </div>
+            </ng-container>
+          </div>
+
+          <div class="tab-pane fade text-center"  [class.content-deaktivieren]="isBearbeitenModus || hauptTabs_bearbeiten_berechtigung?.charAt(0) == '0'"  id="tab-0">
+            <div class="ibox-head">
+              <div class="ibox-title">{{ 'NEUE_ABRUFE_ANFORDERN'| translate }}</div>
+            </div>
+            
+              
+              <div class="row tab-inner-dynamic-margin">
+                <div  [class.content-deaktivieren]="abrufDateUnbestimmt" class="col-sm-5">
+                        <div class="form-group" id="date_termin">
+                            <label class="font-normal float-left">{{ 'ABRUFDATUM'| translate }}</label>
+                            <div class="input-group date">
+                                <span class="input-group-addon"><i (click)="openAbrufDatePicker()" class="fa fa-calendar"></i></span>
+                          <input #abrufDatePicker="mobiscroll"  cancelText="{{ 'ABBRECHEN' | translate}}"  name="idAbrufdatum" [(ngModel)]="abrufDatum" placeholder="{{ 'UNBESTIMMT' | translate }}" [mbsc-options]="dateSettings" [min]="minDate" [invalid]="[ 'w6', 'w7']" 
+                          class="form-control cis-font-weight-700 cis-galliker-red cis-background-white abrufdatum-picker-input" 
+                         type="text" returnFormat='dd.mm.yyyy' dateFormat="dd.mm.yyyy"
+                         mbsc-date headerText="{{ 'ABRUFDATUM' | translate }}">   
+                        </div>
+                        </div>
+
+                </div>
+                   <div class="col-sm-7">
+                    <div  class="form-group row mb-4 margin-left-20">
+                        <label class="font-normal float-left">{{ 'DATUM_UNBESTIMMT?'| translate }}</label>
+                        <div class="input-group padding-top-10">
+                          <label class="ui-switch switch-icon">
+                              <input type="checkbox"  (change)="unbestimmtChanged($event)">
+                              <span></span>
+                          </label>
+                      </div>
+                      </div>
+                 </div>
+        </div>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="ibox-footer">
+        <button class="btn btn-primary mr-2 tab-footer-button"  *ngIf="selectedTab == 0 && hauptTabs_bearbeiten_berechtigung?.charAt(0) == '1'" [class.content-deaktivieren]=" selectedFahrzeug.length == 0" type="button" (click)="anfordernAbrufe()">{{'ABRUFE_ANFORDERN'| translate }}</button>
+        <button class="btn btn-primary mr-2 tab-footer-button" type="button" [disabled]="indexLieferadresse == null || this.selectedFahrzeug.length == 0" *ngIf="selectedTab == 1 && hauptTabs_bearbeiten_berechtigung?.charAt(5) != 0" (click)="speichereLieferadresse()">{{ 'LIEFERADRESSE_SPEICHERN'| translate }}</button>
+            
+    
+      </div>
+
+
+    </div>
+  </div>
+
+  <div class="col-lg-4 pl-1">
+    <div class="ibox ibox-dynamic-column-height">
+      <div class="ibox-head">
+          <div class="ibox-title">{{ 'ABRUFE_VERWALTEN'| translate }}</div>
+
+      </div>
+      <li class="media py-3 padding-left-right-10" >
+        <div class="media-body lagerabruf-abrufeverwalten-media-body">
+
+                <div class="row m-b-20 media-list-divider">
+                        <div class="col-6 text-center">
+                            <div class="text-muted">{{ 'ANGEFORDERT'| translate }}</div>
+                            <div class="h2 mt-1 lagerabruf-color-angefordert">{{this.haupttabelle_countAngefordert}}</div>
+                           
+                        </div>
+                        <div class="col-6 text-center">
+                            <div class="text-muted">{{ 'ANSTEHEND'| translate }}</div>
+                            <div class="h2 mt-1 lagerabruf-color-anstehend">{{this.haupttabelle_countAnstehend}}</div>
+
+
+                        </div>
+                    </div>
+        </div>
+
+        </li>
+
+        <li class="media py-3">
+                <div class="media-body">
+            <div class="row">
+
+              <div class="col-12 text-center">    
+              <button class="btn btn-primary mr-2" *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(3) == '1'" [class.content-deaktivieren]="haupttabelle_countAngefordert == 0" type="button" (click)="activateAbrufe()" >{{ 'ABRUFE_BESTÄTIGEN'| translate }}</button> 
+            
+              </div>
+                </div>
+              </div>
+                  </li>
+             
+    </div>
+  </div>
+
+
+
+
+
+  <div class="col-lg-3 pl-1">
+    <div class="ibox ibox-dynamic-column-height">
+          <div class="ibox-head">
+              <div class="ibox-title">{{ 'AKTIVITÄTEN' | translate }}</div>
+          </div>
+          <div class="ibox-body pt-0">
+              <ul class="media-list media-list-divider  mr-2 scroller">
+<ng-container *ngFor="let status of status_list">
+                      <li class="media py-3">
+                              <div class="media-img">
+                              <ng-container *ngIf="status.BESSTATCD == '4062'">
+                                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+                          </ng-container>
+
+                            <ng-container *ngIf="status.BESSTATCD == '4060'">
+                              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-comment"></i></span>
+                          </ng-container>
+
+                          <ng-container *ngIf="status.BESSTATCD == '4061'">
+                              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-check"></i></span>
+                          </ng-container>
+                          <ng-container *ngIf="status.BESSTATCD == 'CI15'">
+                              <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-map-alt"></i></span>
+                              </ng-container>
+                              <ng-container *ngIf="status.BESSTATCD == 'CI12'">
+                                <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-close"></i></span>
+                        </ng-container>
+
+
+              <ng-container *ngIf="status.BESSTATCD == 'CI16'">
+                  <span class="btn-icon-only btn-circle bg-primary-50 text-primary"><i class="ti-plus"></i></span>
+                </ng-container>
+
+                              </div>
+                              <div class="media-body">
+                                  <small class="float-right text-muted">{{status.BESAERDAT | date:'dd.MM.yy'}} {{status.BESERZEI.substring(0,5)}}</small>
+                                  <div class="media-heading"><strong  class="cis-font-weight-700">{{status.FAHRGESTELLNUMMER}}</strong><span class="cis-font-weight-350"></span></div>
+                                  <div class="font-13 text-light">{{ status.BESSTATCD | translate }}</div>
+                              </div>
+                          </li>
+
+                      </ng-container>
+              </ul>
+          </div>
+      </div>
+  </div>
+
+
+</div>
+</div>

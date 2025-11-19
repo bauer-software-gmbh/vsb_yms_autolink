@@ -1,0 +1,403 @@
+<div class="page-content fade-in-up">
+  <div class="row">
+
+    <div class="col-lg-12 mb-3">
+
+        <div class="flexbox mb-2">
+            <div class="flexbox">
+
+                <span class="mr-4 static-badge badge-primary"><i class="fa fa-table"></i></span>
+                <div style="margin-right: 30px">
+                    <h5 class="font-strong">
+                        {{ 'FAHRZEUGAUSKUNFT' | translate }} </h5>
+                    <div class="text-light">{{ 'HIER_SEHEN_SIE_EINE_UEBERSICHT_ALLER_FAHRZEUGE_FUER_BESTIMMTE_FIRMA' | translate }}</div>
+                </div>
+
+                    <button [disabled]="refresh_button_disable"  class="btn btn-secondary btn-fix" (click)="refreshHaupttabelle()">
+                            <span class="btn-icon"><i class="la la-refresh"></i>{{ 'AKTUALISIEREN' | translate }} </span>
+                        </button>
+
+                   
+
+                        <div class="dropdown margin-left-right-10">
+                            <button *ngIf="hauptTabs_bearbeiten_berechtigung?.charAt(0) == 1"  class="btn btn-secondary dropdown-toggle dropdown-arrow" data-toggle="dropdown">{{ 'ALS_EXCEL_EXPORTIEREN'| translate }}</button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" (click)="onExcelExport(false)" >{{ 'ALLE_FAHRZEUGE'| translate }}</a>
+                                <a [class.content-deaktivieren]="haupttabelle_selectedRow == null" (click)="onExcelExport(true)" class="dropdown-item"  >{{ 'AUSGEWAEHLTE_FAHRZEUGE'| translate }}</a>
+                            </div>
+                         </div>    
+                      
+
+              <button (click)="toggleFloatingFilter()" class="btn btn-secondary btn-icon-only btn-air" [class.btn-primary]="this.haupttabelle_defaultColDef.floatingFilter == true" ><i class="la la-filter"></i></button>
+
+          <div class="input-group-icon input-group-icon-left mr-3 margin-left-10">
+                <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>
+                <input class="form-control form-control-rounded form-control-solid filter-aggrid-search-style" id="key-search" id="filter-text-box" type="text" placeholder="{{ 'SUCHEN' | translate }}..." (input)="onFilterTextBoxChanged()">
+            </div>
+        
+         
+        </div>
+
+      <h5 *ngIf="getAnzahlFiltered() != null" class="font-strong margin-right-5">{{getAnzahlFiltered()}} {{'VON' | translate}} {{haupttabelle_anzahl_auftraege}} {{ 'FAHRZEUGE' | translate }}</h5>
+      <h5 *ngIf="getAnzahlFiltered() == null" class="font-strong margin-right-5">{{haupttabelle_anzahl_auftraege}} {{ 'FAHRZEUGE' | translate }}</h5>
+     
+        </div>
+
+        <ng-container >
+        <ag-grid-angular
+        #haupttabelleGrid
+       
+        id="haupt_tabelle"
+        class="aggrid-haupttabelle-dynamic-height-2 ag-theme-balham cis-aggrid-style"
+        [excelStyles]="excelStyles"
+        [localeText]="globalService.tabelle_localeText"
+        [enableCellChangeFlash]="true"
+        [enableCellTextSelection]="true"
+        [rowGroupPanelShow]="rowGroupPanelShow"
+        [defaultColDef]="haupttabelle_defaultColDef"
+        [columnTypes]="haupttabelle_columnTypes"
+        [suppressNoRowsOverlay]="true"
+        [getContextMenuItems]="haupttabelle_contextMenuItems"
+        [paginationAutoPageSize]="true"
+        [sideBar]="sideBar"
+        [getRowNodeId]="getRowNodeId"
+        [rowData]="haupttabelle_rowData"
+        [columnDefs]="haupttabelle_columnDefs"
+        [rowSelection]="haupttabelle_rowSelection"
+        (selectionChanged)="haupttabelle_onSelectionChanged()"
+        >
+      </ag-grid-angular>
+    </ng-container>
+    </div>
+
+    <div *ngIf="hauptTabs_berechtigung?.charAt(0) == 1" class="col-lg-5">
+
+        <div class="ibox ibox-dynamic-column-height">
+            <div class="ibox-head">
+                <ng-container *ngIf="haupttabelle_selectedRow != null">
+                <div  class="ibox-title">{{ currentFahrzeug?.FZGTYPBE}} <span class="color-E0E0E0"> // </span><span class="cis-font-weight-700"> {{ currentFahrzeug?.FZDFGNR}} </span></div>
+                <div class="ibox-tools">
+                    <a (click)="nextFahrzeug_links()"><i class="ti-angle-left"></i></a>
+                    <h5 class="font-13 text-light next-fzg-h5-style">                 <span  class="cis-font-weight-700">{{this.current_index}}</span> {{'VON' | translate }}  <span  class="cis-font-weight-700">{{this.selectedFahrzeuge.length}}</span></h5>
+          
+                    <a (click)="nextFahrzeug_rechts()"><i class="ti-angle-right"></i></a>
+                </div>
+                
+              </ng-container>
+                
+            </div>
+
+            <div class="ibox-body ibox-body-tab-fahrzeugverfolgung">
+
+                <ng-container *ngIf="haupttabelle_selectedRow == null">
+                    <div class="h1 mt-5 mb-3 text-center padding-top-20">{{ 'KEINE_DATEN' | translate }}</div>
+                    <p class="mb-5 text-center">{{ 'EIN_FAHRZEUG_MUSS_AUSGEWÄHLT_WERDEN!' | translate }}</p>
+                </ng-container>
+                <ng-container *ngIf="haupttabelle_selectedRow != null">
+
+
+                    <div class="tab-content">
+                <div class="tab-pane fade tab-inner-dynamic-margin" id="tab-0">
+         
+                <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group mb-4">
+                        <label>{{ 'MODELL' | translate }}</label>
+                        <h5 class="font-strong ">{{currentFahrzeug?.FZGTYPGR}}</h5>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label>{{ 'FARBE' | translate }}</label>
+                        <h5 *ngIf="currentFahrzeug?.FZGFARBZ != ''" class="font-strong ">{{currentFahrzeug?.FZGFARBZ}}</h5>
+                        <h5 *ngIf="currentFahrzeug?.FZGFARBZ === undefined || currentFahrzeug?.FZGFARBZ.trim() == ''" class="font-strong ">----</h5>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label>{{ 'ZUSTAND' | translate }}</label>
+                        <ng-container *ngIf="currentFahrzeug?.FZGNEUKZ == '0'">
+                        <h5 class="font-strong ">{{ 'NEUFAHRZEUG' | translate }}</h5>
+                    </ng-container>
+                    <ng-container *ngIf="currentFahrzeug?.FZGNEUKZ == '1'">
+                        <h5 class="font-strong ">{{ 'GEBRAUCHTFAHRZEUG' | translate }}</h5>
+                    </ng-container>
+
+                    <ng-container *ngIf="currentFahrzeug?.FZGNEUKZ != '1' && currentFahrzeug?.FZGNEUKZ != '0'">
+                        <h5 class="font-strong ">{{ 'UNBEKANNT' | translate }}</h5>
+                    </ng-container>
+
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group mb-4">
+                        <label>{{ 'TYP' | translate }}</label>
+                        <h5 *ngIf="currentFahrzeug?.FZGTYP != ''" class="font-strong ">{{currentFahrzeug?.FZGTYP}}</h5>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label>{{ 'TYPENKLASSE' | translate }}</label>
+                        <h5 *ngIf="currentFahrzeug?.FZGTYPKL_BESC != ''" class="font-strong ">{{currentFahrzeug?.FZGTYPKL_BESC}}</h5>
+                        </div>
+                    <div class="form-group mb-4">
+                        <label>{{ 'REFERENZ' | translate }}</label>
+                        <h5 *ngIf="currentFahrzeug?.FZDREFNR != ''" class="font-strong ">{{currentFahrzeug?.FZDREFNR}}</h5>
+                        <h5 *ngIf="currentFahrzeug?.FZDREFNR == ''" class="font-strong ">----</h5>
+              
+                    </div>
+                </div>
+            </div>
+                 </div>
+
+                 
+                 <div class="tab-pane fade" id="tab-1">
+
+                    <ag-grid-angular
+                    #servicesGrid
+                    id="services_tabelle"
+                   
+                    class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style" 
+                    [paginationAutoPageSize]="true"
+                    [defaultColDef]="serviceGrid_defaultColDef"
+                    [suppressCellSelection]="true"
+                    [localeText]="services_localeText"
+                    [suppressContextMenu]="true"
+                    [groupDefaultExpanded]="services_groupDefaultExpanded"
+                    [rowHeight]="28"
+                    [rowData]="services_rowData"
+                    [rowClassRules]="services_rowClassRules"
+                    [columnDefs]="services_columnDefs"
+                    [rowSelection]="services_rowSelection"
+                    [autoGroupColumnDef]="services_autoGroupColumnDef"
+                    >
+                  </ag-grid-angular>
+                </div>
+
+
+                <div class="tab-pane fade" id="tab-2">
+
+                    <ag-grid-angular
+                    #lagerGrid
+                    id="lager_tabelle"
+                   
+                    class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style" 
+                    [paginationAutoPageSize]="true"
+                    [defaultColDef]="lagerGrid_defaultColDef"
+                    [suppressCellSelection]="true"
+                    [suppressContextMenu]="true"
+                    [localeText]="lager_localeText"
+                    [rowData]="lager_rowData"
+                    [groupDefaultExpanded]="lager_groupDefaultExpanded"
+                    [autoGroupColumnDef]="lager_autoGroupColumnDef"
+                    [rowHeight]="28"
+                    [rowClassRules]="lager_rowClassRules"
+                    [columnDefs]="lager_columnDefs"
+                    [rowSelection]="lager_rowSelection"
+           
+                    ></ag-grid-angular>
+                </div>
+                <div class="tab-pane fade" id="tab-3">
+
+                    <ag-grid-angular
+                    #sperrenGrid
+                    id="sperren_tabelle"
+                   
+                    class="aggrid-tab-dynamic-height ag-theme-alpine small-row-height gridstyle_bronxy cis-aggrid-style" 
+                    [paginationAutoPageSize]="true"
+                    [defaultColDef]="sperrenGrid_defaultColDef"
+                    [suppressCellSelection]="true"
+                    [localeText]="sperren_localeText"
+                    [suppressContextMenu]="true"
+                    [rowHeight]="28"
+                    [rowData]="sperren_rowData"
+                    [rowClassRules]="sperren_rowClassRules"
+                    [columnDefs]="sperren_columnDefs"
+                    [rowSelection]="sperren_rowSelection"
+                    > </ag-grid-angular>
+                </div>
+
+
+
+    </div>
+            </ng-container>
+            
+            </div>
+            <ng-container *ngIf="haupttabelle_selectedRow != null">
+
+
+                <div class="ibox-footer ibox-footer-tab-fahrzeugverfolgung">
+
+                    
+                    <ul class="nav nav-pills float-right">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#tab-0" data-toggle="tab" (click)="tabClicked(0)">{{ 'ALLGEMEIN' | translate }}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#tab-1" data-toggle="tab" *ngIf="hauptTabs_berechtigung?.charAt(3) != 0" (click)="tabClicked(1)">{{ 'DIENSTLEISTUNGEN' | translate }}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#tab-2" data-toggle="tab" *ngIf="hauptTabs_berechtigung?.charAt(4) != 0"  (click)="tabClicked(2)">{{ 'LAGER' | translate }}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#tab-3" data-toggle="tab" *ngIf="hauptTabs_berechtigung?.charAt(5) != 0" (click)="tabClicked(3)">{{ 'SPERREN' | translate }}</a>
+                        </li>
+                    </ul>
+                </div>
+            </ng-container>
+
+            </div>
+    </div>
+
+    
+    <div *ngIf="hauptTabs_berechtigung?.charAt(2) == 1"  class="col-lg-4 pl-1">
+
+        <div class="ibox ibox-dynamic-column-height">
+            <div class="ibox-head">
+                <div class="ibox-title">{{ 'LIEFERUNG' | translate }}</div>
+            </div>
+<ng-container *ngIf="haupttabelle_selectedRow != null"> 
+        <div class="ibox-body">
+            <div class="row">
+
+                <div class="col-lg-6">
+                    <ul class="timeline">
+                        <li class="timeline-item" [class.status-ausblenden]="currentFahrzeug?.FZDBEDAT == '0001-01-01'">
+                            <span class="timeline-point"></span>
+                            <span class="timeline-point bg-avisierung"></span><span  class="cis-font-weight-700">{{ 'FAHRZEUGAVISIERUNG' | translate }} <br> <span *ngIf="currentFahrzeug?.FZDBEDAT != '0001-01-01'" class="font-weight-500">{{currentFahrzeug?.FZDBEDAT | date:'dd.MM.yyyy'}} <span class="color-E0E0E0">/</span> {{currentFahrzeug?.FZDBEZEI.substring(0, 5)}}</span> </span> 
+                        </li>
+                        <li class="timeline-item" [class.status-ausblenden]="currentFahrzeug?.FZDEIDAT == '0001-01-01'">
+                        <span class="timeline-point"></span>
+                            <span class="timeline-point bg-eingang"></span><span  class="cis-font-weight-700">{{ 'FAHRZEUGEINGANG' | translate }} <br> <span *ngIf="currentFahrzeug?.FZDEIDAT != '0001-01-01'"  class="font-weight-500">{{currentFahrzeug?.FZDEIDAT | date:'dd.MM.yyyy'}} <span class="color-E0E0E0">/</span> {{currentFahrzeug?.FZDEIZEI.substring(0, 5)}}</span></span> 
+                        </li>
+                        <li class="timeline-item" [class.status-ausblenden]="currentFahrzeug?.FZDTPDAT == '0001-01-01'">
+                            <span class="timeline-point"></span>
+                            <span class="timeline-point bg-transport"></span><span  class="cis-font-weight-700">{{ 'FAHRZEUGTRANSPORT' | translate }} <br> <span  *ngIf="currentFahrzeug?.FZDTPDAT != '0001-01-01'" class="font-weight-500">{{currentFahrzeug?.FZDTPDAT | date:'dd.MM.yyyy'}} <span class="color-E0E0E0">/</span> {{currentFahrzeug?.FZDTPZEI.substring(0, 5)}}</span> </span> 
+                        </li>
+                        <li class="timeline-item" [class.status-ausblenden]="currentFahrzeug?.FZDKADAT == '0001-01-01'">
+                            <span class="timeline-point"></span>
+                            <span class="timeline-point bg-anlieferung"></span><span  class="cis-font-weight-700">{{ 'KUNDENANLIEFERUNG' | translate }}  <br> <span *ngIf="currentFahrzeug?.FZDKADAT != '0001-01-01'"  class="font-weight-500">{{currentFahrzeug?.FZDKADAT | date:'dd.MM.yyyy'}} <span class="color-E0E0E0">/</span> {{currentFahrzeug?.FZDKAZEI.substring(0, 5)}}</span> </span> 
+                        </li>
+                    
+                    </ul>
+    
+    
+                </div>
+            <div class="col-lg-6 mt-3">   
+            <h5 class="font-strong mb-3">{{ 'EMPFAENGER' | translate }} </h5>
+            <h5 style="color:  #2a3a4c!important" class="font-strong  mb-2 cis-font-weight-700">{{currentFahrzeug?.FZDLIEN1}}</h5>
+            <div class="text-light">{{currentFahrzeug?.FZDLIEST}}</div>
+            <div class="text-light mb-1">{{currentFahrzeug?.FZDLIELA}}-{{currentFahrzeug?.FZDLIEPL}} {{currentFahrzeug?.FZDLIEOR}}</div>
+     
+
+            <ng-container *ngIf="currentFahrzeug?.FZDTEDAT != '0001-01-01'">
+            <h5 class="font-strong mb-2 mt-4">{{ 'TERMINLIEFERUNG' | translate }}</h5>
+            <h5 class="font-strong  ">
+                {{currentFahrzeug?.FZDTEDAT | date:'dd.MM.yyyy' }}</h5>
+        </ng-container>
+        
+  
+
+
+             </div>
+        
+            </div>
+        </div>
+            </ng-container>
+        </div>
+
+    </div>
+
+    <div *ngIf="hauptTabs_berechtigung?.charAt(1) == 1" class="col-lg-3 pl-1">
+        <div class="ibox ibox-dynamic-column-height">
+            <div class="ibox-head">
+                <div class="ibox-title">{{ 'VMS_AKTIVITÄTEN' | translate }}</div>
+            
+            </div>
+            <div class="ibox-body pt-0">
+                
+          <ng-container *ngIf="status_list.length == 0 && haupttabelle_selectedRow != null">
+              <h5 class="text-center mt-5 color_757575">{{ 'KEINE_AKTIVITAETEN' | translate }}</h5>
+          </ng-container>   
+                <ul class="media-list media-list-divider mr-2 scroller">
+
+       
+<ng-container *ngFor="let status of status_list">
+                        <li class="media py-3">
+                                <div class="media-img">
+                                    <ng-container *ngIf="status.BESSTATCD == 'CI01'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-pencil-alt"></i></span>
+                                    </ng-container>
+                                    <ng-container *ngIf="status.BESSTATCD == 'CI02'">
+                                       <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-package"></i></span>
+                                     </ng-container>
+                                     <ng-container *ngIf="status.BESSTATCD == 'CI03'">
+                                           <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-map-alt"></i></span>
+                                   </ng-container>
+                                   <ng-container *ngIf="status.BESSTATCD == 'CI04'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-map-alt"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI05'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-timer"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI06'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-close"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI07'">
+                                        <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-close"></i></span>
+                                </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI08'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-user"></i></span>
+                            </ng-container>
+
+                            <ng-container *ngIf="status.BESSTATCD == 'CI09'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-close"></i></span>
+                            </ng-container>
+
+                                            
+                            <ng-container *ngIf="status.BESSTATCD == 'CI10'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-na"></i></span>
+                            </ng-container>
+                    
+                        <ng-container *ngIf="status.BESSTATCD == 'CI11'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-na"></i></span>
+                    </ng-container>
+                                            
+                            <ng-container *ngIf="status.BESSTATCD == 'CI13'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-plus"></i></span>
+                            </ng-container>
+
+                            <ng-container *ngIf="status.BESSTATCD == 'CI19'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-clipboard"></i></span>
+                            </ng-container>
+                                <ng-container *ngIf="status.BESSTATCD == 'CI20'">
+                                    <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-clipboard"></i></span>
+                            </ng-container>
+                  
+                            <ng-container *ngIf="status.BESSTATCD == '4062'">
+                                <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-close"></i></span>
+                        </ng-container>
+
+                        <ng-container *ngIf="status.BESSTATCD == '4060'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-comment"></i></span>
+                        </ng-container>
+
+                        <ng-container *ngIf="status.BESSTATCD == '4061'">
+                            <span class="btn-icon-only btn-circle bg-primary-50 "><i class="ti-check"></i></span>
+                        </ng-container>
+
+
+
+                                </div>
+                                <div class="media-body">
+                                        <small class="float-right text-muted">{{status.BESAERDAT | date:'dd.MM.yy'}} {{status.BESERZEI.substring(0,5)}}</small>
+                                        <div class="media-heading"><strong  class="cis-font-weight-700">{{status.PROGRAM}}</strong><span class="cis-font-weight-350"></span></div>
+                                        <div class="font-13 text-light">{{ status.BESSTATCD | translate }}<ng-container *ngIf="status.DIENSTLEISTUNG_BESCHREIBUNG != null && status.DIENSTLEISTUNG_BESCHREIBUNG != '' && status.DIENSTLEISTUNG_BESCHREIBUNG != '31.12.9999'">({{status.DIENSTLEISTUNG_BESCHREIBUNG.trim()}})</ng-container></div>
+                                </div>
+                            </li>
+
+                        </ng-container>   
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+
+  </div>
+</div>
+

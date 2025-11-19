@@ -1,0 +1,742 @@
+<div class="page-content fade-in-up">
+
+  <div class="row">
+
+    <div class="col-lg-12 mb-3">
+      <div class="flexbox mb-2">
+        <div class="flexbox">
+          <span class="mr-4 static-badge badge-primary"><i class="fa fa-table"></i></span>
+
+          <div style="margin-right: 30px">
+            <h5 class="font-strong"> {{
+              "PLAETZZUORDNUNG_VERWALTEN"
+              | translate
+              }}</h5>
+
+            <div class="text-light">
+              {{
+              "HIER_KOENNEN_SIE_IHRE_PLAETZZUORDNUNG_VERWALTEN"
+              | translate
+              }}
+            </div>
+          </div>
+          <button [disabled]="platzzuordnungHasChanged" class="btn btn-secondary btn-fix" (click)="getPlatzzuordnungData()">
+            <span class="btn-icon"><i class="la la-refresh"></i>{{ "AKTUALISIEREN" | translate }}
+            </span>
+          </button>
+
+          <div class="input-group-icon input-group-icon-left ml-5 mr-2">
+            <span class="input-icon input-icon-right font-16"><i class="ti-search"></i></span>
+            <input class="form-control form-control-rounded form-control-solid" [(ngModel)]="filterTextZuordnung"
+              id="filter-text-box" placeholder="{{'SUCHEN' | translate}}" (input)="applyZuordnungFilter()">
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-3 col-md-7">
+      <div class="ibox-body">
+        <div>
+          <div class="section-heading" style="font-size: 20px">{{ "BETRIEBSPUNKTE" | translate }}</div>
+
+          <div class="form-group mb-3">
+            <input class="form-control form-control-air" [(ngModel)]="filterTextBetriebspunkte"
+              (input)="filterBetriebspunkte()" type="text" placeholder="{{ 'BETRIEBSPUNKTE_SUCHEN'| translate }}">
+          </div>
+
+          <div cdkDropList id="optionsList" [cdkDropListData]="filteredBetriebspunkte"
+            [cdkDropListSortingDisabled]="true" [cdkDropListConnectedTo]="dynamicListIds" class="item-list">
+            <div class="item-box" #draggedItem *ngFor="let betriebspunkt of filteredBetriebspunkte" cdkDrag>
+              [{{betriebspunkt.BPKBEPKT}}] {{betriebspunkt.BPKBEZ35}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox col-lg-6 padding-left-right-0">
+      <div #container class="ibox-body padding-bottom-80">
+
+        <ul class="list-group list-group-divider list-group-full berechtigung-list d-block">
+          <ng-container *ngFor="let parentZuordnung of filteredPlatzzuordnungen;">
+
+            <li class="list-group-item">
+              <a class="font-strong" #dragElement data-toggle="collapse" [attr.href]="'#cont' + parentZuordnung.ZUOGRUPP"
+                [attr.aria-controls]="'cont' + parentZuordnung.ZUOGRUPP">
+
+                <div class="row">
+                  <div class="col-sm-9">
+                    <h3 style="font-weight: 700"> {{parentZuordnung.STEUERUNG_BEZEICHNUNG}}</h3>
+                  </div>
+
+                  <div class="col-sm-3">
+                    <!--         <span *ngIf="modul.default" class="badge badge-pill berechtigung-badge-default">{{ 'DEFAULT'| translate }}</span>
+                            <span *ngIf="!modul.default" class="badge badge-info badge-pill berechtigung-badge-angepasst">{{ 'ANGEPASST'| translate }}</span>
+                            <span *ngIf="modul.call_level == 0" class="badge badge-primary badge-pill">{{ 'ADMIN' | translate }}</span>
+                            -->
+                  </div>
+                </div>
+
+
+              </a>
+
+
+              <div class="collapse" id="cont{{parentZuordnung.ZUOGRUPP}}">
+                <div class="p-3 bg-primary-50 mt-3">
+                  <div class="form-group">
+
+                    <div cdkDropList #cdkList id="list_{{parentZuordnung.ZUOGRUPP}}"
+                      [cdkDropListData]="parentZuordnung.groupedData" class="item-list"
+                      (cdkDropListDropped)="drop_zuordnung($event, parentZuordnung, parentZuordnung.groupedData)">
+                      <ng-container *ngFor="let platzzuordnung of parentZuordnung.groupedData; let i = index">
+                      <div class="item-box item-box--include" [ngClass]="optionSelected===2? 'item-box--disabled': null"
+                      *ngIf="platzzuordnung.ZUOBEPKT != '' && platzzuordnung.ZUOSTRKZ != ''" (cdkDragStarted)="startDrag(platzzuordnung, j)" (cdkDragEnded)="originalIndex = -1"  cdkDrag>
+
+                        <div class="item-info">
+                          <div class="primary-info">
+
+                            <div class="row">
+                              <div class="col-md-5">
+                                <div class="item-info bigger-font">
+                                  <span class="badge badge-primary"
+                                    style="font-size: 10px; border-radius: 10px">{{platzzuordnung.ZUOBEPKT}}</span>
+                                  {{platzzuordnung.ZUOBEPKT_BEZEICHNUNG}}
+                                </div>
+                              </div>
+                              <div class="col-md-5">
+                                <ng-container *ngIf="platzzuordnung.ZUOZONE != ''">
+                                  {{platzzuordnung.ZUOZONE}}
+                                <ng-container *ngIf="platzzuordnung.ZUOVREIHE != '0' && platzzuordnung.ZUOVREIHE != ''">
+                                  <span style="color: lightgray">|</span> {{platzzuordnung.ZUOVREIHE}} - {{platzzuordnung.ZUOBREIHE}}</ng-container> 
+                                </ng-container>
+                              </div>
+
+                              <div class="col-md-2">
+
+                                <span class="badge badge-primary float-left"
+                                  (click)="selectedZuordnung(platzzuordnung, parentZuordnung.groupedData, i)"
+                                  style="border-radius: 50%; padding: 5px; width: 24px; height: 24px;"><i
+                                    style="font-size: 14px;" class="fa fa-edit"></i></span>
+                                <span class="badge badge-secondary float-left" [class.orange-background]="platzzuordnung.ausschluss_list.length > 0"(click)="addAusschlusskriterien(platzzuordnung)"
+                                  style="border-radius: 50%; padding: 5px; width: 24px; height: 24px; margin-left: 5px"><i
+                                    style="font-size: 14px;" class="fa fa-star"></i></span>
+
+                                <span class="badge badge-danger float-right"
+                                  (click)="deleteZuordnung(platzzuordnung, parentZuordnung.groupedData)"
+                                  style="border-radius: 50%; padding: 5px;  width: 24px; height: 24px;"><i
+                                    style="font-size: 14px;" class="fa fa-trash"></i></span>
+                              </div>
+
+                            </div>
+                          </div>
+                          <div class="secondary-info">
+                            <div *ngIf="platzzuordnung.ZUOUZONE != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOUZONE}}
+                             
+                             <ng-container *ngIf="platzzuordnung.ZUOUVREIH != '0' && platzzuordnung.ZUOUVREIH != ''">  
+                              <span style="color: lightgray">|</span>{{platzzuordnung.ZUOUVREIH}} - {{platzzuordnung.ZUOUBREIH}}
+                            </ng-container>
+                             </div>
+                             
+                                <div class="custom-description">{{ "UEBERLAUF" | translate }}</div>
+                            </div>
+                            <div *ngIf="platzzuordnung.ZUOHERST != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOHERST}}</div>
+                              <div class="custom-description">{{ "HERSTELLER" | translate }}</div>
+                            </div>
+                            <div *ngIf="platzzuordnung.ZUOTYPGR != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOTYPGR}}</div>
+                              <div class="custom-description">{{ "TYPENGRUPPE" | translate }}</div>
+                            </div>
+                            <div *ngIf="platzzuordnung.ZUOKNDNR != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOKNDNR}}</div>
+                              <div class="custom-description">{{ "EMPFAENGERKUNDE" | translate }}</div>
+                            </div>
+                            <div *ngIf="platzzuordnung.ZUOHAENR != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOHAENR}}</div>
+                              <div class="custom-description">{{ "EMPFAENGERHAENDLER" | translate }}</div>
+                            </div>
+                            <div *ngIf="platzzuordnung.ZUOGEBKZ != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOGEBKZ}}</div>
+                              <div class="custom-description">{{ "GEBIET" | translate }}</div>
+                            </div>
+
+                            <div *ngIf="platzzuordnung.ZUORELKZ != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUORELKZ}}</div>
+                              <div class="custom-description">{{ "RELATION" | translate }}</div>
+                            </div>
+
+                            <div *ngIf="platzzuordnung.ZUOGEGRP != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOGEGRP}}</div>
+                              <div class="custom-description">{{ "GEBIETSGRUPPE" | translate }}</div>
+                            </div>
+                            <div *ngIf="platzzuordnung.ZUOREGRP != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOREGRP}}</div>
+                              <div class="custom-description">{{ "RELATIONSGRUPPE" | translate }}</div>
+                            </div>
+
+                            <div *ngIf="platzzuordnung.ZUOLAGTY != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOLAGTY}}</div>
+                              <div class="custom-description">{{ "LAGERUNGSTYP" | translate }}</div>
+                            </div>
+
+                            <div *ngIf="platzzuordnung.ZUOFZKEN != ''" class="custom-value-container">
+                              <div class="custom-value">{{platzzuordnung.ZUOFZKEN}}</div>
+                              <div class="custom-description">{{ "FAHRZEUGKENNUNG" | translate }}</div>
+                            </div>
+
+                          </div>
+
+                          <!-- Bootstrap Collapse -->
+                     
+                     <ng-container *ngIf="platzzuordnung?.ausschluss_list.length > 0">
+                          <button  (click)="platzzuordnung.isCollapsed = !platzzuordnung.isCollapsed" class="btn btn-sm orange-background" style="color: #fff" type="button" data-toggle="collapse"
+                            [attr.data-target]="'#collapse_' + i" aria-expanded="false" aria-controls="collapseExample">
+                            <ng-container *ngIf="platzzuordnung.isCollapsed">
+                              {{ "AUSSCHLUSS_AUSBLENDEN" | translate }}
+                            </ng-container>
+                            <ng-container *ngIf="!platzzuordnung.isCollapsed">
+                              {{ "AUSSCHLUSS_ANZEIGEN" | translate }}
+                            </ng-container>
+                          </button>
+
+                          <div class="collapse" [attr.id]="'collapse_' + i">
+
+
+                            <div *ngFor="let ausschluss of platzzuordnung.ausschluss_list" style="border: 1px solid; margin: 10px; padding: 10px; border-radius: 20px; border-color: #FB8C00; color: #FB8C00">
+                            
+                            
+                              <div class="row">
+                                <div  class="col-md-10 secondary-info">
+  
+                              <div *ngIf="ausschluss.ZUPOHERS != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOHERS}}</div>
+                                <div class="custom-description">{{ "HERSTELLER" | translate }}</div>
+                              </div>
+                              <div *ngIf="ausschluss.ZUPOTYPG != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOTYPG}}</div>
+                                <div class="custom-description">{{ "TYPENGRUPPE" | translate }}</div>
+                              </div>
+                              <div *ngIf="ausschluss.ZUPOKNDN != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOKNDN}}</div>
+                                <div class="custom-description">{{ "EMPFAENGERKUNDE" | translate }}</div>
+                              </div>
+                              <div *ngIf="ausschluss.ZUPOHAEN != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOHAEN}}</div>
+                                <div class="custom-description">{{ "EMPFAENGERHAENDLER" | translate }}</div>
+                              </div>
+
+                              <div *ngIf="ausschluss.ZUPOGEBK != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOGEBK}}</div>
+                                <div class="custom-description">{{ "GEBIET" | translate }}</div>
+                              </div>
+  
+                              <div *ngIf="ausschluss.ZUPORELK != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPORELK}}</div>
+                                <div class="custom-description">{{ "RELATION" | translate }}</div>
+                              </div>
+  
+                              <div *ngIf="ausschluss.ZUPOGEGR != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOGEGR}}</div>
+                                <div class="custom-description">{{ "GEBIETSGRUPPE" | translate }}</div>
+                              </div>
+                              <div *ngIf="ausschluss.ZUPOREGR != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOREGR}}</div>
+                                <div class="custom-description">{{ "RELATIONSGRUPPE" | translate }}</div>
+                              </div>
+
+                              <div *ngIf="ausschluss.ZUPOLAGT != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOLAGT}}</div>
+                                <div class="custom-description">{{ "LAGERUNGSTYP" | translate }}</div>
+                              </div>
+  
+                              <div *ngIf="ausschluss.ZUPOFZKE != ''" class="custom-value-container">
+                                <div class="custom-value">{{ausschluss.ZUPOFZKE}}</div>
+                                <div class="custom-description">{{ "FAHRZEUGKENNUNG" | translate }}</div>
+                              </div>
+
+                            </div>
+                            <div class="col-md-2">
+                              <span class="badge float-right" 
+                              (click)="deleteAusschluss(platzzuordnung, ausschluss)"
+                              style="border-radius: 50%; padding: 5px;  width: 24px; height: 24px; background-color: #FB8C00"><i
+                                style="font-size: 14px;" class="fa fa-trash"></i></span>
+                            </div>
+
+                        </div>
+                        </div>
+                            </div>
+
+                            </ng-container>
+                        </div>
+                      </div>
+                    </ng-container>
+                    </div>
+
+
+                  </div>
+                </div>
+              </div>
+            </li>
+
+          </ng-container>
+
+        </ul>
+
+
+
+
+      </div>
+      <div class="ibox-footer">
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-7">
+      <div class="ibox-body">
+        <button [ngClass]="platzzuordnungHasChanged ? 'btn-danger' : 'btn-secondary'" class="btn btn-lg btn-block btn-air"
+          (click)="speichereZuordnung()">{{ "ZUORDNUNG_SPEICHERN" | translate }}</button>
+
+      </div>
+    </div>
+  </div>
+
+
+  <div style="display: none">
+    <ng-container *ngFor="let addzuordnung of addzuordnung_array">
+      <div [id]="addzuordnung.winbox_id">
+        <div id="vsb-dialog-header">
+          <h3 class="vsb-dialog-header-text">
+            <ng-container *ngIf="addzuordnung.modus == 'NEW'">
+              {{ "PLATZZORDNUNG_HINZUFUEGEN" | translate }}
+
+            </ng-container>
+            <ng-container *ngIf="addzuordnung.modus == 'EDIT'">
+
+              {{ "PLATZZUORDNUNG_BEARBEITEN" | translate }}
+            </ng-container>
+          </h3>
+        </div>
+        <div class="vsb-dialog-content top-ohne-tabs" style="font-size: smaller !important">
+
+          <form validate #templateForm="ngForm">
+            <mbsc-form [options]="multi">
+              <div class="mbsc-grid">
+
+                <div class="mbsc-row mbsc-justify-content-center">
+
+                  <div class="mbsc-col-md-11 mbsc-col-xl-11 mbsc-form-grid">
+                    <div class="mbsc-row" style="font-size: smaller">
+
+                      <div class="mbsc-col-md-6 mbsc-col-12">
+                        <mbsc-form-group>
+                          <mbsc-select [options]="optionsSelectFilter"
+                            [name]="addzuordnung.zuordnung_obj.ZUOBEPKT.felder" [disabled]="true"
+                            class="vsb-box-input-primary" headerText="{{ 'BETRIEBSPUNKT' | translate }}"
+                            [touchUi]="false" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOBEPKT.value"
+                            (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOBEPKT, 'onInit')"
+                            (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOBEPKT, 'onFilter')"
+                            [data]="getListData(addzuordnung.zuordnung_obj.ZUOBEPKT.data_list)">{{ "BETRIEBSPUNKT" |
+                            translate }}</mbsc-select>
+                        </mbsc-form-group>
+                      </div>
+                    </div>
+
+                    <mbsc-form [options]="single">
+                      <div class="mbsc-row" style="font-size: smaller">
+
+                        <div class="mbsc-col-md-6 mbsc-col-12">
+                          <mbsc-form-group inset>
+                            <mbsc-form-group-title>{{ "BESCHRAENKUNGEN" |
+                              translate }}</mbsc-form-group-title>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOHERST.felder" #elementHersteller
+                              (onClear)="onClearSelect(elementHersteller, addzuordnung.zuordnung_obj.ZUOHERST)"
+                              headerText="{{ 'HERSTELLER' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOHERST.value"
+                              (onSet)="setHersteller(addzuordnung.zuordnung_obj, elementTypengruppe)"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOHERST, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOHERST, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOHERST.data_list">{{ "HERSTELLER" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOTYPGR.felder" #elementTypengruppe
+                              (onClear)="onClearSelect(elementTypengruppe, addzuordnung.zuordnung_obj.ZUOTYPGR)"
+                              headerText="{{ 'TYPENGRUPPE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOTYPGR.value"
+                              (onShow)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOTYPGR, 'onShow')"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOTYPGR, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOTYPGR, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOTYPGR.data_list">{{ "TYPENGRUPPE" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOKNDNR.felder" #elementEmpfaengerkunde
+                              (onClear)="onClearSelect(elementEmpfaengerkunde, addzuordnung.zuordnung_obj.ZUOKNDNR)"
+                              headerText="{{ 'EMPFAENGERKUNDE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOKNDNR.value"
+                              (onShow)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOKNDNR, 'onShow')"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOKNDNR, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOKNDNR, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOKNDNR.data_list">{{ "EMPFAENGERKUNDE" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOHAENR.felder" #elementHaendlerkunde
+                              (onClear)="onClearSelect(elementHaendlerkunde, addzuordnung.zuordnung_obj.ZUOHAENR)"
+                              (onClear)="clea" headerText="{{ 'EMPFAENGERHAENDLER' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOHAENR.value"
+                              (onShow)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOHAENR, 'onShow')"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOHAENR, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOHAENR, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOHAENR.data_list">{{ "EMPFAENGERHAENDLER" | translate
+                              }}</mbsc-select>
+
+
+                          </mbsc-form-group>
+                        </div>
+
+
+                        <div class="mbsc-col-md-6 mbsc-col-12">
+                          <mbsc-form-group inset>
+                            <mbsc-form-group-title>&#8205;</mbsc-form-group-title>
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUORELKZ.felder" #elementRelation
+                              (onClear)="onClearSelect(elementRelation, addzuordnung.zuordnung_obj.ZUORELKZ)"
+                              headerText="{{ 'RELATION' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUORELKZ.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUORELKZ, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUORELKZ, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUORELKZ.data_list">{{ "RELATION" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOGEBKZ.felder" #elementGebiet
+                              (onClear)="onClearSelect(elementGebiet, addzuordnung.zuordnung_obj.ZUOGEBKZ)"
+                              headerText="{{ 'GEBIET' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOGEBKZ.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOGEBKZ, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOGEBKZ, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOGEBKZ.data_list">{{ "GEBIET" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOREGRP.felder" #elementRelationGrp
+                              (onClear)="onClearSelect(elementRelationGrp, addzuordnung.zuordnung_obj.ZUOREGRP)"
+                              headerText="{{ 'RELATIONSGRUPPE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOREGRP.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOREGRP, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOREGRP, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOREGRP.data_list">{{ "RELATIONSGRUPPE" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOGEGRP.felder" #elementGebietGrp
+                              (onClear)="onClearSelect(elementGebietGrp, addzuordnung.zuordnung_obj.ZUOGEGRP)"
+                              headerText="{{ 'GEBIETSGRUPPE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOGEGRP.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOGEGRP, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOGEGRP, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOGEGRP.data_list">{{ "GEBIETSGRUPPE" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOFZKEN.felder" #elementFahrzeugkennung
+                              (onClear)="onClearSelect(elementFahrzeugkennung, addzuordnung.zuordnung_obj.ZUOFZKEN)"
+                              headerText="{{ 'FAHRZEUGKENNUNG' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOFZKEN.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOFZKEN, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOFZKEN, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOFZKEN.data_list">{{ "FAHRZEUGKENNUNG" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOLAGTY.felder" #elementLagerungstyp
+                              (onClear)="onClearSelect(elementLagerungstyp, addzuordnung.zuordnung_obj.ZUOLAGTY)"
+                              headerText="{{ 'LAGERUNGSTYP' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addzuordnung.zuordnung_obj.ZUOLAGTY.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOLAGTY, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOLAGTY, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOLAGTY.data_list">{{ "LAGERUNGSTYP" | translate
+                              }}</mbsc-select>
+
+
+                          </mbsc-form-group>
+                        </div>
+                      </div>
+
+                      <div class="mbsc-row" style="font-size: smaller">
+                        <div class="mbsc-col-md-6 mbsc-col-12">
+                          <mbsc-form-group inset>
+                            <mbsc-form-group-title>Zone</mbsc-form-group-title>
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOZONE.felder" #elementZone="ngModel"
+                              (onClear)="onClearSelect(elementZone, addzuordnung.zuordnung_obj.ZUOZONE)"
+                              headerText="{{ 'ZONE' | translate }}" [required]="true"
+                              [error]="elementZone.invalid && addzuordnung.form_submitted"
+                              [errorMessage]="getErrorMessage(addzuordnung.zuordnung_obj.ZUOZONE.felder, templateForm) "
+                              [touchUi]="false" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOZONE.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOZONE, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOZONE, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOZONE.data_list">{{ "ZONE" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-input name="ZUOVREIHE" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOVREIHE"
+                            type="number" placeholder="Von Reihe">{{ "VON_REIHE" | translate }}</mbsc-input>
+                            <mbsc-input name="ZUOBREIHE" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOBREIHE"
+                            type="number" placeholder="Bis Reihe">{{ "BIS_REIHE" | translate }}</mbsc-input>
+                          </mbsc-form-group>
+                        </div>
+
+
+                        <div class="mbsc-col-md-6 mbsc-col-12">
+                          <mbsc-form-group inset>
+                            <mbsc-form-group-title>{{ 'UEBERLAUF' | translate }}</mbsc-form-group-title>
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addzuordnung.zuordnung_obj.ZUOUZONE.felder" #elementUeberlaufZone="ngModel"
+                              (onClear)="onClearSelect(elementUeberlaufZone, addzuordnung.zuordnung_obj.ZUOUZONE)"
+                              headerText="{{ 'UEBERLAUFZONE' | translate }}" [required]="true"
+                              [error]="elementUeberlaufZone.invalid && addzuordnung.form_submitted"
+                              [errorMessage]="getErrorMessage(addzuordnung.zuordnung_obj.ZUOZONE.felder, templateForm) "
+                              [touchUi]="false" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOUZONE.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOUZONE, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addzuordnung.zuordnung_obj), 'list_f4', addzuordnung.zuordnung_obj.ZUOUZONE, 'onFilter')"
+                              [data]="addzuordnung.zuordnung_obj.ZUOUZONE.data_list">{{ "ZONE" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-input name="ZUOUVREIH" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOUVREIH"
+                             type="number"  placeholder="Von Reihe">{{ "VON_REIHE" | translate }}</mbsc-input>
+                            <mbsc-input name="ZUOUBREIH" [(ngModel)]="addzuordnung.zuordnung_obj.ZUOUBREIH"
+                             type="number" placeholder="Bis Reihe">{{ "BIS_REIHE" | translate }}</mbsc-input>
+                          </mbsc-form-group>
+                        </div>
+
+                      </div>
+                    </mbsc-form>
+                  </div>
+
+                </div>
+
+              </div>
+            </mbsc-form>
+          </form>
+
+        </div>
+        <div class="vsb-dialog-footer">
+          <div class="vsb-dialog-footer-wrapper">
+            <button type="submit" (click)="speichereZuordnungDialog(addzuordnung, templateForm)"
+              class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+              <ng-container *ngIf="addzuordnung.modus == 'NEW'">
+                {{ "ZUORDNUNG_HINZUFUEGEN" | translate }}
+              </ng-container>
+              <ng-container *ngIf="addzuordnung.modus == 'EDIT'">
+                {{ "ZUORDNUNG_SPEICHERN" | translate }}
+              </ng-container>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+
+
+  <div style="display: none">
+    <ng-container *ngFor="let addausschluss of addausschluss_array">
+      <div [id]="addausschluss.winbox_id">
+        <div id="vsb-dialog-header">
+          <h3 class="vsb-dialog-header-text">
+            <ng-container *ngIf="addausschluss.modus == 'NEW'">
+              {{ "AUSSCHLUSSKRITERIEN_HINZUFUEGEN" | translate }}
+
+            </ng-container>
+            <ng-container *ngIf="addausschluss.modus == 'EDIT'">
+
+              {{ "AUSSCHLUSSKRITERIEN_BEARBEITEN" | translate }}
+            </ng-container>
+          </h3>
+        </div>
+        <div class="vsb-dialog-content top-ohne-tabs" style="font-size: smaller !important">
+
+          <form validate #templateForm="ngForm">
+            <mbsc-form [options]="multi">
+              <div class="mbsc-grid">
+
+                <div class="mbsc-row mbsc-justify-content-center">
+
+                  <div class="mbsc-col-md-11 mbsc-col-xl-11 mbsc-form-grid">
+   
+                    <div class="mbsc-row" style="font-size: smaller">
+
+                      <div class="mbsc-col-md-6 mbsc-col-12">
+                        <mbsc-form-group>
+                      
+                          <mbsc-input disabled class="vsb-box-input-primary" name="ZUOBEPKT" 
+                          value="[{{addausschluss.platzzuordnung.ZUOBEPKT}}] {{addausschluss.platzzuordnung.ZUOBEPKT_BEZEICHNUNG}}" placeholder="{{ 'BETRIEBSPUNKT' | translate }}">{{ 'BETRIEBSPUNKT' | translate }}</mbsc-input>
+    
+                        </mbsc-form-group>
+                      </div>
+                    </div>
+
+
+                    <mbsc-form [options]="single">
+                      <div class="mbsc-row" style="font-size: smaller">
+
+                        <div class="mbsc-col-md-6 mbsc-col-12">
+                          <mbsc-form-group inset>
+                            <mbsc-form-group-title>Kriterien</mbsc-form-group-title>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOHERS.felder" #elementHersteller
+                              (onClear)="onClearSelect(elementHersteller, addausschluss.ausschluss_obj.ZUPOHERS)"
+                              headerText="{{ 'HERSTELLER' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOHERS.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOHERS, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOHERS, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOHERS.data_list">{{ "HERSTELLER" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOTYPG.felder" #elementTypengruppe
+                              (onClear)="onClearSelect(elementTypengruppe, addausschluss.ausschluss_obj.ZUPOTYPG)"
+                              headerText="{{ 'TYPENGRUPPE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOTYPG.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOTYPG, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOTYPG, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOTYPG.data_list">{{ "TYPENGRUPPE" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOKNDN.felder" #elementEmpfaengerkunde
+                              (onClear)="onClearSelect(elementEmpfaengerkunde, addausschluss.ausschluss_obj.ZUPOKNDN)"
+                              headerText="{{ 'EMPFAENGERKUNDE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOKNDN.value"
+                              (onShow)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOKNDN, 'onShow')"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOKNDN, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOKNDN, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOKNDN.data_list">{{ "EMPFAENGERKUNDE" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOHAEN.felder" #elementHaendlerkunde
+                              (onClear)="onClearSelect(elementHaendlerkunde, addausschluss.ausschluss_obj.ZUPOHAEN)"
+                              (onClear)="clea" headerText="{{ 'EMPFAENGERHAENDLER' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOHAEN.value"
+                              (onShow)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOHAEN, 'onShow')"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOHAEN, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOHAEN, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOHAEN.data_list">{{ "EMPFAENGERHAENDLER" | translate
+                              }}</mbsc-select>
+
+
+                          </mbsc-form-group>
+                        </div>
+
+
+                        <div class="mbsc-col-md-6 mbsc-col-12">
+                          <mbsc-form-group inset>
+                            <mbsc-form-group-title>&#8205;</mbsc-form-group-title>
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPORELK.felder" #elementRelation
+                              (onClear)="onClearSelect(elementRelation, addausschluss.ausschluss_obj.ZUPORELK)"
+                              headerText="{{ 'RELATION' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPORELK.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPORELK, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPORELK, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPORELK.data_list">{{ "RELATION" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOGEBK.felder" #elementGebiet
+                              (onClear)="onClearSelect(elementGebiet, addausschluss.ausschluss_obj.ZUPOGEBK)"
+                              headerText="{{ 'GEBIET' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOGEBK.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOGEBK, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOGEBK, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOGEBK.data_list">{{ "GEBIET" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOREGR.felder" #elementRelationGrp
+                              (onClear)="onClearSelect(elementRelationGrp, addausschluss.ausschluss_obj.ZUPOREGR)"
+                              headerText="{{ 'RELATIONSGRUPPE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOREGR.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOREGR, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOREGR, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOREGR.data_list">{{ "RELATIONSGRUPPE" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOGEGR.felder" #elementGebietGrp
+                              (onClear)="onClearSelect(elementGebietGrp, addausschluss.ausschluss_obj.ZUPOGEGR)"
+                              headerText="{{ 'GEBIETSGRUPPE' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOGEGR.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOGEGR, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOGEGR, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOGEGR.data_list">{{ "GEBIETSGRUPPE" | translate
+                              }}</mbsc-select>
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOFZKE.felder" #elementFahrzeugkennung
+                              (onClear)="onClearSelect(elementFahrzeugkennung, addausschluss.ausschluss_obj.ZUPOFZKE)"
+                              headerText="{{ 'FAHRZEUGKENNUNG' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOFZKE.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOFZKE, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOFZKE, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOFZKE.data_list">{{ "FAHRZEUGKENNUNG" | translate
+                              }}</mbsc-select>
+
+
+                            <mbsc-select [options]="optionsSelectFilter"
+                              [name]="addausschluss.ausschluss_obj.ZUPOLAGT.felder" #elementLagerungstyp
+                              (onClear)="onClearSelect(elementLagerungstyp, addausschluss.ausschluss_obj.ZUPOLAGT)"
+                              headerText="{{ 'LAGERUNGSTYP' | translate }}" [touchUi]="false"
+                              [(ngModel)]="addausschluss.ausschluss_obj.ZUPOLAGT.value"
+                              (onInit)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOLAGT, 'onInit')"
+                              (onFilter)="execute_f4_function($event, getObjectAsFelderArray(addausschluss.ausschluss_obj), 'list_f4', addausschluss.ausschluss_obj.ZUPOLAGT, 'onFilter')"
+                              [data]="addausschluss.ausschluss_obj.ZUPOLAGT.data_list">{{ "LAGERUNGSTYP" | translate
+                              }}</mbsc-select>
+
+
+                          </mbsc-form-group>
+                        </div>
+                      </div>
+
+                
+                    </mbsc-form>
+                  </div>
+
+                </div>
+
+              </div>
+            </mbsc-form>
+          </form>
+
+        </div>
+        <div class="vsb-dialog-footer">
+          <div class="vsb-dialog-footer-wrapper">
+            <button type="submit" (click)="speichereAusschlussDialog(addausschluss, templateForm)"
+              class="vsb-dialog-footer-button-center btn btn-lg btn-primary btn-air">
+              <ng-container *ngIf="addausschluss.modus == 'NEW'">
+                {{ "AUSSCHLUSSKRITERIEN_HINZUFUEGEN" | translate }}
+              </ng-container>
+              <ng-container *ngIf="addausschluss.modus == 'EDIT'">
+                {{ "AUSSCHLUSSKRITERIEN_SPEICHERN" | translate }}
+              </ng-container>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
