@@ -5098,6 +5098,7 @@ export class PlatztoolComponent implements OnInit {
     let containsSE = false;
     let containsSK = false;
     let containsMA = false;
+    let containsVN = false;
 
     this.fzglist_downloadSchadensreport_object.vehicles_array = []; // Liste zurücksetzen
 
@@ -5128,6 +5129,8 @@ export class PlatztoolComponent implements OnInit {
             }
 
             // 🔹 Hersteller prüfen und setzen
+
+            //alert(newObj.FZDHERST)
             switch (newObj.FZDHERST) {
                 case "te":
                     containsTesla = true;
@@ -5139,6 +5142,9 @@ export class PlatztoolComponent implements OnInit {
                     containsKE = true;
                     break;
                 case "vw":
+                    containsVN = true;
+                    break;
+               case "vn":
                     containsVW = true;
                     break;
                 case "au":
@@ -5160,10 +5166,10 @@ export class PlatztoolComponent implements OnInit {
             }
 
             // 🔹 Logik für erlaubte Kombinationen
-            const selectedVWGroup = containsVW || containsAU || containsSE || containsSK || containsMA;
+            const selectedVWGroup = containsVW || containsAU || containsSE || containsSK || containsMA || containsVN;
             const isVWGroupValid = selectedVWGroup; // VW-Gruppe ist erlaubt
             const isOnlyOneSelected = [
-              containsDB, containsKE, containsVW, containsAU, containsSE, containsSK, containsMA, containsTesla
+              containsDB, containsKE, containsVW, containsAU, containsSE, containsSK, containsMA, containsTesla, containsVN
           ].filter(Boolean).length === 1;
           
           const hasExcluded = containsTesla && !isOnlyOneSelected;
