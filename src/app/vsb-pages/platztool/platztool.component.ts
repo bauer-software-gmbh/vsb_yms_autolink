@@ -36,6 +36,7 @@ import { timeStamp } from 'console';
 import { AgGridColumn } from 'ag-grid-angular';
 import { AES } from 'crypto-js';
 import { AppSettings } from 'src/app/vsb-providers/app.settings';
+import { AlertType } from 'src/app/vsb-components/AlertComponent/alert';
 
 declare var $;
 declare var moment;
@@ -369,7 +370,7 @@ export class PlatztoolComponent implements OnInit {
   haupttabelle_rowClassRules: any;
   druckmenuElemente: any;
 
-  @HostListener("window:resize", ["$event"])
+/*   @HostListener("window:resize", ["$event"])
   onResize(event) {
     this.haupttabelleGrid.api.sizeColumnsToFit();
 
@@ -385,7 +386,7 @@ export class PlatztoolComponent implements OnInit {
         });
       }, 200);
     }
-  }
+  } */
 
   public getRowId: GetRowIdFunc = (params: GetRowIdParams) => {
     return params.data.FZDREFNR;
@@ -1374,6 +1375,68 @@ export class PlatztoolComponent implements OnInit {
       }
     }
   }
+  selectedColumn: string = "";
+
+onGridReady(params) {
+this.haupttabelle_gridApi = params.api;
+this.haupttabelle_gridColumnApi = params.columnApi;
+}
+
+
+
+
+
+/* onHaupttabelleSortChanged(event) {
+const sorted = event.columnApi
+.getColumnState()
+
+
+.filter(col => col.sort != null);
+
+
+
+if (sorted.length === 0) {
+this.selectedColumn = "";
+} else {
+// Bei Multi-Sort (Shift) nimm die zuletzt priorisierte Sort-Spalte
+sorted.sort((a, b) => (b.sortIndex ?? 0) - (a.sortIndex ?? 0));
+this.selectedColumn = sorted[0].colId;
+}
+//alert(this.selectedColumn)
+event.api.refreshCells({ force: true });
+} */
+
+
+
+
+
+
+clearHaupttabelleFilters(): void {
+
+
+  const api = this.haupttabelle_gridApi;
+  const columnApi = this.haupttabelle_gridColumnApi;
+
+
+
+
+
+  if (!api || !columnApi) {
+    return;
+  }
+
+ api.setFilterModel(null);
+ api.setQuickFilter("");
+
+  columnApi.applyColumnState({
+    defaultState: { sort: null }
+  });
+
+  this.selectedColumn = "";
+  api.refreshCells({ force: true });
+
+
+}
 
   set_HauptTabelle() {
 
@@ -1405,6 +1468,28 @@ export class PlatztoolComponent implements OnInit {
             this.haupttabelle_columnDefs = data.columndef;
 
             for (let columndef of this.haupttabelle_columnDefs) {
+
+//columndef.cellClass = params => this.selectedColumn === columndef.field ? 'highlight-column' : '';
+ // columndef.cellClass = params => this.selectedColumn === '' ? 'highlight-column' : ''
+//columndef.cellClass = params =>this.selectedColumn === columndef.field ? "highlight-column" : "";
+              
+delete columndef.cellClass;
+
+delete columndef.cellClass;
+
+columndef.cellClassRules = {
+  "highlight-column": (params) => {
+    if (!params.api || !params.colDef) return false;
+    const activeFilters = params.api.getFilterModel();
+    return activeFilters && activeFilters[params.colDef.field] !== undefined;
+  }
+};
+           //       console.log("miguel: " );
+            //      console.log(columndef)
+
+                      
+
+
               if (columndef.field == "VERFOLGUNG_STATUS") {
                 columndef.headerName = this.translate.instant("STATUS");
 
@@ -1414,7 +1499,7 @@ export class PlatztoolComponent implements OnInit {
                   });
                 columndef.minWidth = 105;
                 columndef.maxWidth = 130;
-              }
+              } else
 
 
               if (columndef.field == "FZG_STATUS") {
@@ -1432,6 +1517,9 @@ export class PlatztoolComponent implements OnInit {
 
 
                   columndef.headerName = "";
+               columndef.minWidth = 45;
+                  columndef.width = 75;
+                columndef.maxWidth = 250;
 
                 /*      (columndef.cellRenderer = "agGroupCellRenderer"),
                           (columndef.cellRendererParams = {
@@ -1442,7 +1530,7 @@ export class PlatztoolComponent implements OnInit {
                   
               */
 
-              }
+              } else
 
               if (columndef.field == "FZDFGNR") {
                 if (
@@ -1456,7 +1544,7 @@ export class PlatztoolComponent implements OnInit {
                 } else {
                   columndef.minWidth = 160;
                 }
-
+  columndef.width = 160;
                 //  columndef.cellClass =  "cis_fahrgestellnummer";
                 columndef.sortable = "true";
                 columndef.filter = 'agTextColumnFilter';
@@ -1514,15 +1602,28 @@ export class PlatztoolComponent implements OnInit {
                     }
                   },
                 };
-              }
+              } else
 
               if (columndef.field.includes("HERST")) {
                 columndef.maxWidth = 90;
-              }
+              } else
 
               if (columndef.field.includes("LIEPL")) {
                 columndef.maxWidth = 80;
-              }
+              }   else                   if (columndef.filter =="agNumberColumnFilter"){
+
+           
+            columndef.width = 100;
+                      }
+                    else  if (columndef.filter =="agDateColumnFilter"){
+
+               
+            columndef.width = 100;
+                      } else{
+
+ columndef.width = 160;
+
+                      }
             }
             this.addFilterChangeEvent();
           }
@@ -3848,6 +3949,8 @@ export class PlatztoolComponent implements OnInit {
   }
 
   saveSperre(addsperre) {
+
+
     let sperre_temp = Object.assign({}, addsperre.sperre);
 
     for (let key in sperre_temp) {
@@ -6435,7 +6538,7 @@ alert(JSON.stringify(fzgadd.adressdaten.FZDEMPOR)) */
   }
 
   onresize(gridApi, gridColumnApi, columnsDef) {
-    if (columnsDef.length > 0) {
+    if (columnsDef.length < 13) {
       setTimeout(() => {
         gridApi.sizeColumnsToFit();
       }, 12);
@@ -7681,7 +7784,7 @@ alert(JSON.stringify(fzgadd.adressdaten.FZDEMPOR)) */
 
     if (ref1 == "true") {
       // Hier sollte die tabelle Name sein.
-      alert("zu loeschen 45")
+   //   alert("zu loeschen 45")
       return;
     }
 

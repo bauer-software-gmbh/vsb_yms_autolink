@@ -3,4 +3,5 @@ node_modules/
 src.zip
 src/app/vsb-providers/app.settings.ts
 dist/*
-dist.zip
+*.zip
+*.7z

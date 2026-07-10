@@ -248,8 +248,7 @@
                                     " (contextmenu)="
                                     rechteClickInput($event, feld
                                     )"
-
-                                    [disabled]="dialog.aktion !== 'KOPIEREN'" [class.disable_label]="dialog.aktion !== 'KOPIEREN'"
+                                    [disabled]="feld.disabled" [class.disable_label]="feld.disabled"
                                     [name]="feld.felder" (input)="checkInputField($event, feld)"
                                     [maxlength]="feld.length" placeholder="{{ feld.felder | translate }}"
                                     style="min-width: 100% !important" title="{{feld.felder | translate }} ({{feld.felder}})" > <label> <i *ngIf="dialog.aktion !== 'KOPIEREN'"
